@@ -18,7 +18,21 @@ import { GlobalOverlays } from "@/components/ui/GlobalOverlays";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+function resolveBaseUrl(): URL {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.imshubham.in")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\/$/, "");
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(normalized);
+  } catch {
+    return new URL("https://www.imshubham.in");
+  }
+}
+
+const metadataBaseUrl = resolveBaseUrl();
+const baseUrl = metadataBaseUrl.origin;
 
 export const metadata: Metadata = {
   title: {
@@ -64,7 +78,7 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  metadataBase: new URL(baseUrl),
+  metadataBase: metadataBaseUrl,
   openGraph: {
     title: "Shubham Chaurasia | Full-Stack SFCC Developer & Founder of PicSzn",
     description: siteConfig.brand.tagline,
