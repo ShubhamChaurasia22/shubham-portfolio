@@ -133,6 +133,35 @@ export function CommandPalette() {
         },
       },
       {
+        id: "open-cli",
+        label: "Open Retro CLI Terminal (`)",
+        group: "Actions",
+        hint: "Terminal",
+        action: () => {
+          setOpen(false);
+          window.dispatchEvent(new Event("dz-open-cli"));
+        },
+      },
+      {
+        id: "nav-story",
+        label: "Career Story (Horizontal Broadsheet)",
+        group: "Pages",
+        action: () => {
+          setOpen(false);
+          router.push("/story");
+        },
+      },
+      {
+        id: "nav-match",
+        label: "AI Job-Match Analyzer (Paste JD)",
+        group: "Pages",
+        hint: "Groq AI",
+        action: () => {
+          setOpen(false);
+          router.push("/match");
+        },
+      },
+      {
         id: "nav-about",
         label: "About & Complete CV",
         group: "Pages",

@@ -8,7 +8,7 @@
   --color-ink-primary: #1d1d1b;
   --color-ink-black: #000000;
   --color-ink-muted: #4a4742;
-  --color-accent-press: #b43b24;
+  --color-accent-press: #8f2614;
 
   /* Backwards-mapped semantic aliases so every page renders crisp ink-on-paper */
   --color-void-deep: #d3cbc2;
@@ -21,7 +21,7 @@
   --color-chrome-hi: #000000;
   --color-chrome-lo: #4a4742;
   --color-silver-body: #1d1d1b;
-  --color-amber-molten: #b43b24;
+  --color-amber-molten: #8f2614;
   --color-bronze-rest: #6e5636;
   --color-limb-cyan: #1d1d1b;
 
@@ -44,7 +44,7 @@
   --text-secondary: #4a4742;
   --border-strong: #1d1d1b;
   --border-black: #000000;
-  --accent-press: #b43b24;
+  --accent-press: #8f2614;
 }
 
 html,
@@ -177,5 +177,46 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Broadsheet print styling for Cmd+P / Save as PDF on /about & /projects/[slug] */
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4 portrait;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .no-print,
+  button[aria-label*="Back to top"],
+  button[aria-label*="Ask"] {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .surface-gunmetal,
+  .paper-print-frame {
+    background: #ffffff !important;
+    border-color: #000000 !important;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
   }
 }

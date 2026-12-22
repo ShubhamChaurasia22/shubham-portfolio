@@ -1,20 +1,35 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+function isLocalHostHeader(hostHeader: string): boolean {
+  const host = hostHeader.split(":")[0]?.toLowerCase() ?? "";
+  return (
+    !host ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]" ||
+    host === "::1" ||
+    host === "0.0.0.0" ||
+    host.endsWith(".local") ||
+    host.startsWith("192.168.") ||
+    host.startsWith("10.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+  );
+}
+
 export async function POST(req: Request) {
   try {
-    const host = (req.headers.get("host") || "").toLowerCase();
-    if (
-      host.startsWith("localhost") ||
-      host.startsWith("127.0.0.1") ||
-      host.startsWith("[::1]")
-    ) {
-      return NextResponse.json({ ok: true, skipped: "localhost" });
+    const hostHeader = req.headers.get("host") || "";
+    if (process.env.NODE_ENV === "development" || isLocalHostHeader(hostHeader)) {
+      return NextResponse.json({ ok: true, skipped: "local-dev" });
     }
 
     const body = await req.json();
     const visitorKey = String(body?.visitorKey ?? "").slice(0, 128).trim();
     const pathname = String(body?.path ?? "/").slice(0, 200);
+    if (pathname.startsWith("/battleworld") || pathname.startsWith("/secret-war")) {
+      return NextResponse.json({ ok: true, skipped: "admin-route" });
+    }
     const referrer = body?.referrer ? String(body.referrer).slice(0, 300) : null;
     const deviceHint = body?.deviceHint ? String(body.deviceHint).slice(0, 80) : null;
 

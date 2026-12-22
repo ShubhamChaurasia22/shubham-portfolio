@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import { experiences, projects, skillGroups, achievements } from "@/data/portfolio";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 function buildResumeContext(): string {
   const projText = projects
@@ -67,6 +68,18 @@ function localAnswer(question: string): string {
 
 export async function POST(req: Request) {
   try {
+    const rl = await checkRateLimit(req, {
+      keyPrefix: "ask",
+      limit: 12,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { ok: false, error: `Rate limit reached. Try again in ${rl.retryAfterSeconds}s.` },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const question = String(body?.question ?? "").trim().slice(0, 500);
     if (!question) {

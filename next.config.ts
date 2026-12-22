@@ -2,17 +2,19 @@ import type { NextConfig } from "next";
 
 const cspHeader = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloud.umami.is https://giscus.app",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloud.umami.is https://giscus.app https://va.vercel-scripts.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://giscus.app",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co https://cloud.umami.is https://giscus.app https://api.github.com https://wakatime.com",
-  "frame-src 'self' https://giscus.app https://cal.com",
+  "connect-src 'self' https://*.supabase.co https://cloud.umami.is https://giscus.app https://api.github.com https://wakatime.com https://api.open-meteo.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.google-analytics.com https://analytics.google.com https://*.clarity.ms https://*.sentry.io",
+  "frame-src 'self' https://giscus.app https://cal.com https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
-  "upgrade-insecure-requests",
+  ...(process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://")
+    ? ["upgrade-insecure-requests"]
+    : []),
 ].join("; ");
 
 const nextConfig: NextConfig = {

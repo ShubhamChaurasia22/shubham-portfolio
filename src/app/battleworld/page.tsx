@@ -637,6 +637,27 @@ export default function BattleworldDashboardPage() {
               </div>
             </div>
 
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-pin text-ink-muted">
+                LOCALHOST &amp; ADMIN ROUTES ARE EXCLUDED FROM TRACKING
+              </p>
+              {visitors.length > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await callBattleworldApi({ action: "clear_visitors" });
+                    if (res?.ok) {
+                      setVisitors([]);
+                      setStatusMsg("Cleared old/test visitor rows.");
+                    }
+                  }}
+                  className="border border-ink-primary px-3 py-1.5 text-pin text-ink-primary hover:bg-accent-press hover:text-paper-base hover:border-accent-press transition-colors cursor-pointer"
+                >
+                  Clear Old / Test Visitors
+                </button>
+              )}
+            </div>
+
             <div className="border border-ink-primary bg-paper-alt overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead className="border-b border-ink-primary bg-ink-primary text-paper-base uppercase">

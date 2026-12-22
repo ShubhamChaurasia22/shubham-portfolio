@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, FileDown } from "lucide-react";
+import { Menu, X, FileDown, Terminal } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { PaperSoundToggle } from "@/components/ui/PaperSoundToggle";
+import { LiveDateline } from "@/components/ui/LiveDateline";
 
 export function SiteNav() {
   const pathname = usePathname();
@@ -38,12 +39,8 @@ export function SiteNav() {
     <>
       <header className="sticky top-0 z-40 border-b border-ink-primary bg-paper-base/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8 h-14">
-          {/* Left: Location / Edition metadata */}
-          <div className="hidden md:flex items-center gap-3 text-pin text-ink-muted">
-            <span>INDIA · REMOTE</span>
-            <span aria-hidden>/</span>
-            <span>5+ YRS</span>
-          </div>
+          {/* Left: Live IST Clock & Open-Meteo Weather */}
+          <LiveDateline />
 
           {/* Center: Editorial Masthead Wordmark */}
           <Link
@@ -53,24 +50,34 @@ export function SiteNav() {
             {siteConfig.owner.fullName}
           </Link>
 
-          {/* Right: Sound Toggle + Resume + Index Trigger */}
+          {/* Right: CLI + Sound Toggle + Resume + Index Trigger */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("dz-open-cli"))}
+              aria-label="Open CLI terminal"
+              title="Open CLI (`)"
+              className="hidden sm:inline-flex h-8 items-center justify-center gap-1.5 border border-ink-primary bg-transparent px-3 text-pin leading-none whitespace-nowrap text-ink-primary transition-colors hover:bg-ink-primary hover:text-paper-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base cursor-pointer"
+            >
+              <Terminal className="h-3.5 w-3.5 shrink-0" />
+              <span>CLI</span>
+            </button>
             <PaperSoundToggle />
             <a
               href={siteConfig.contact.resumePath}
               download
-              className="hidden sm:inline-flex items-center gap-1.5 stamp-pill px-3.5 py-1 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors"
+              className="hidden sm:inline-flex h-8 items-center justify-center gap-1.5 border border-ink-primary bg-transparent px-3 text-pin leading-none whitespace-nowrap text-ink-primary transition-colors hover:bg-ink-primary hover:text-paper-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base"
             >
-              <FileDown className="h-3.5 w-3.5" />
-              Resume PDF
+              <FileDown className="h-3.5 w-3.5 shrink-0" />
+              <span>Resume PDF</span>
             </a>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation index"
-              className="inline-flex items-center gap-1.5 border border-ink-primary bg-ink-primary text-paper-base px-3.5 py-1 text-pin hover:bg-accent-press hover:border-accent-press transition-colors cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 border border-ink-primary bg-ink-primary px-3 text-pin leading-none whitespace-nowrap text-paper-base transition-colors hover:bg-accent-press hover:border-accent-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base cursor-pointer"
             >
-              <Menu className="h-3.5 w-3.5" />
+              <Menu className="h-3.5 w-3.5 shrink-0" />
               <span>Index</span>
             </button>
           </div>
