@@ -23,6 +23,12 @@ export function SiteFooter() {
           <Link href="/projects" className="hover:text-accent-press transition-colors">
             Projects
           </Link>
+          <Link href="/story" className="hover:text-accent-press transition-colors">
+            Story
+          </Link>
+          <Link href="/match" className="hover:text-accent-press transition-colors">
+            JD Match
+          </Link>
           <Link href="/about" className="hover:text-accent-press transition-colors">
             About
           </Link>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { fetchLiveWidgets, type PortfolioWidget } from "@/lib/cms";
+import type { PortfolioWidget } from "@/lib/cms";
 
 export function CustomWidgets({
   placement,
@@ -13,7 +13,19 @@ export function CustomWidgets({
   const [widgets, setWidgets] = useState<PortfolioWidget[]>([]);
 
   useEffect(() => {
-    fetchLiveWidgets(placement).then(setWidgets);
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      import("@/lib/cms")
+        .then(({ fetchLiveWidgets }) => fetchLiveWidgets(placement))
+        .then((rows) => {
+          if (!cancelled) setWidgets(rows);
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [placement]);
 
   if (widgets.length === 0) return null;

@@ -32,42 +32,58 @@ export async function getOrCreateVisitorKey(): Promise<string> {
   }
 }
 
+function isLocalDevHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  return (
+    h === "localhost" ||
+    h === "127.0.0.1" ||
+    h === "::1" ||
+    h === "0.0.0.0" ||
+    h.endsWith(".local") ||
+    h.startsWith("192.168.") ||
+    h.startsWith("10.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(h)
+  );
+}
+
 export function VisitorTracker() {
   const pathname = usePathname();
   const lastTrackedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!pathname || lastTrackedRef.current === pathname) return;
-    if (typeof window !== "undefined") {
-      const host = window.location.hostname;
-      if (host === "localhost" || host === "127.0.0.1" || host === "::1") return;
-    }
+    if (pathname.startsWith("/battleworld") || pathname.startsWith("/secret-war")) return;
+    if (process.env.NODE_ENV === "development") return;
+    if (typeof window !== "undefined" && isLocalDevHost(window.location.hostname)) return;
     lastTrackedRef.current = pathname;
 
     let cancelled = false;
-    getOrCreateVisitorKey().then((visitorKey) => {
-      if (cancelled) return;
-      const deviceHint =
-        typeof window !== "undefined"
-          ? `${window.innerWidth < 768 ? "mobile" : "desktop"}`
-          : "unknown";
+    const timer = window.setTimeout(() => {
+      getOrCreateVisitorKey().then((visitorKey) => {
+        if (cancelled) return;
+        const deviceHint =
+          typeof window !== "undefined"
+            ? `${window.innerWidth < 768 ? "mobile" : "desktop"}`
+            : "unknown";
 
-      fetch("/api/track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          visitorKey,
-          path: pathname,
-          referrer: document.referrer || null,
-          deviceHint,
-        }),
-      }).catch(() => {
-        // Silent fail — never interrupt user navigation
+        fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            visitorKey,
+            path: pathname,
+            referrer: document.referrer || null,
+            deviceHint,
+          }),
+        }).catch(() => {
+          // Silent fail — never interrupt user navigation
+        });
       });
-    });
+    }, 2500);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [pathname]);
 

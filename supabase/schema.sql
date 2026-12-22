@@ -207,3 +207,23 @@ drop policy if exists "Admin write media" on storage.objects;
 create policy "Admin write media" on storage.objects for all to authenticated
   using (bucket_id in ('resumes', 'portfolio-media'))
   with check (bucket_id in ('resumes', 'portfolio-media'));
+
+-- 7. Interactive Ink-Stamp Guestbook
+create table if not exists public.guestbook_stamps (
+  id uuid primary key default gen_random_uuid(),
+  visitor_key text,
+  author_name text not null,
+  role_or_city text,
+  note text not null,
+  svg_path text not null,
+  approved boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.guestbook_stamps enable row level security;
+drop policy if exists "Public read approved stamps" on public.guestbook_stamps;
+create policy "Public read approved stamps"
+  on public.guestbook_stamps for select using (approved = true);
+drop policy if exists "Admin all guestbook_stamps" on public.guestbook_stamps;
+create policy "Admin all guestbook_stamps"
+  on public.guestbook_stamps for all to authenticated using (true) with check (true);

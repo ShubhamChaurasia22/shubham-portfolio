@@ -2,24 +2,25 @@
 
 > Full-Stack Salesforce Commerce Cloud (SFCC) Developer with 5+ years of experience and Founder of PicSzn (4K+ active users). Builds fast e-commerce storefronts, Next.js 15 applications, and practical AI products.
 
-## Full Machine-Readable Profile
-- Complete dossier: /llms-full.txt
-- XML Sitemap: /sitemap.xml
-- Robots policy: /robots.txt
+## Key Pages
+- [Portfolio Home](https://www.imshubham.in/): Broadsheet overview, featured personal builds (PicSzn, Octo), impact metrics, and enterprise storefronts.
+- [Projects Archive](https://www.imshubham.in/projects): Complete filterable project archive with architecture metrics, features, and live URLs.
+- [About & Resume](https://www.imshubham.in/about): Full experience timeline, skills matrix, AI tools, High Climb Award, and live GitHub / WakaTime telemetry.
+- [Engineering Story](https://www.imshubham.in/story): Interactive broadsheet timeline from Merkle to HCL Tech, PopSockets, and PicSzn.
+- [AI Job-Match Analyzer](https://www.imshubham.in/match): Paste a job description to score fit against real shipped skills and projects.
+- [Contact & Booking](https://www.imshubham.in/contact): Email, phone, inquiry form, ink guestbook, and Cal.com 15-min / 30-min call booking.
+
+## Machine-Readable Resources
+- [Complete LLM Dossier](https://www.imshubham.in/llms-full.txt): Detailed career history, project breakdowns, and technical stack.
+- [XML Sitemap](https://www.imshubham.in/sitemap.xml): Canonical route index for search crawlers.
+- [Robots Policy](https://www.imshubham.in/robots.txt): Crawler access rules.
+
+## Flagship Personal Builds
+- [PicSzn](https://www.picszn.com): AI-powered prompt discovery platform with 4K+ active users (Next.js 15, Supabase, PostgreSQL, Gemini AI).
+- [Octo](https://octo-pink-mu.vercel.app/): Scheduling and Core HR platform pairing Java REST APIs with Next.js 15 and React 19.
 
 ## Identity & Contact
-- Name: Shubham Chaurasia
-- Role: Full-Stack SFCC Developer & Founder of PicSzn
-- Experience: 5+ years (January 2022 to Present)
-- Location: India (Remote / Global)
-- Email: shubhamchaurasia@zohomail.in
-- Phone: +91-8577974733
-- LinkedIn: https://www.linkedin.com/in/shubham2201
-- GitHub: https://github.com/shubhamchaurasia22
-- Flagship Product: PicSzn (https://www.picszn.com) with 4K+ active users
-
-## Key Pages
-- /: Broadsheet overview, featured personal builds (PicSzn, Octo), impact metrics, and client storefronts
-- /projects: Complete filterable project archive with metrics, features, and live URLs
-- /about: Full experience timeline, skills matrix, AI tools, awards, and live GitHub / WakaTime telemetry
-- /contact: Email, phone, inquiry form, and Cal.com 15-min / 30-min call booking
+- [LinkedIn Profile](https://www.linkedin.com/in/shubham2201)
+- [GitHub Profile](https://github.com/shubhamchaurasia22)
+- [Book 15-Min Intro Call](https://cal.com/shubham2201/15min)
+- Email: [shubhamchaurasia@zohomail.in](mailto:shubhamchaurasia@zohomail.in)

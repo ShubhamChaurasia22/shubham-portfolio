@@ -1,8 +1,21 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const rl = await checkRateLimit(req, {
+      keyPrefix: "contact",
+      limit: 5,
+      windowSeconds: 300,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { ok: false, error: `Too many messages. Please wait ${rl.retryAfterSeconds}s.` },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json();
     const name = String(body?.name ?? "").trim().slice(0, 120);
     const email = String(body?.email ?? "").trim().slice(0, 180);
