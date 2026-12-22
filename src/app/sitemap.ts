@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/data/portfolio";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
   const lastModified = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

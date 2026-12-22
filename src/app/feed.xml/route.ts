@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { projects } from "@/data/portfolio";
 import { siteConfig } from "@/config/site";
+import { getSiteUrl } from "@/lib/site-url";
 
 function escapeXml(value: string): string {
   return value
@@ -12,7 +13,7 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
   const now = new Date().toUTCString();
 
   const items = projects
