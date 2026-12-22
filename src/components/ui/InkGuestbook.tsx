@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { Eraser, PenTool, Send } from "lucide-react";
 import { getOrCreateVisitorKey } from "@/components/telemetry/VisitorTracker";
+import { trackEvent } from "@/lib/analytics";
 
 interface StampEntry {
   id: string;
@@ -161,6 +162,7 @@ export function InkGuestbook() {
       if (data.stamp) {
         setStamps((prev) => [data.stamp, ...prev].slice(0, 18));
       }
+      trackEvent("guestbook_stamp", { has_city: Boolean(roleOrCity.trim()) });
       setAuthorName("");
       setRoleOrCity("");
       setNote("");

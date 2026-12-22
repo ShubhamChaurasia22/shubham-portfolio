@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Printer, Volume2, Square } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 interface CaseStudyActionsProps {
   name: string;
@@ -60,6 +61,7 @@ export function CaseStudyActions({
     try {
       await navigator.clipboard.writeText(brief);
       setCopied(true);
+      trackEvent("case_study_copy_brief", { project_slug: slug, project_name: name });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // ignore clipboard errors
@@ -99,7 +101,10 @@ export function CaseStudyActions({
 
       <button
         type="button"
-        onClick={() => window.print()}
+        onClick={() => {
+          trackEvent("case_study_print", { project_slug: slug, project_name: name });
+          window.print();
+        }}
         className="inline-flex h-8 items-center gap-1.5 border border-ink-primary bg-transparent px-3 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors cursor-pointer"
       >
         <Printer className="h-3.5 w-3.5" />
@@ -111,11 +116,10 @@ export function CaseStudyActions({
           <button
             type="button"
             onClick={toggleSpeech}
-            className={`inline-flex h-8 items-center gap-1.5 border border-ink-primary px-3 text-pin transition-colors cursor-pointer ${
-              speaking
+            className={`inline-flex h-8 items-center gap-1.5 border border-ink-primary px-3 text-pin transition-colors cursor-pointer ${speaking
                 ? "bg-ink-primary text-paper-base"
                 : "bg-transparent text-ink-primary hover:bg-ink-primary hover:text-paper-base"
-            }`}
+              }`}
           >
             {speaking ? <Square className="h-3 w-3" /> : <Volume2 className="h-3.5 w-3.5" />}
             <span>{speaking ? "Stop Audio" : "Listen Brief"}</span>
