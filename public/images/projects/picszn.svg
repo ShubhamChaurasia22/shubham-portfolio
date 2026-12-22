@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" fill="none">
+  <!-- Minimalist Rounded Monogram Mark -->
+  <rect x="44" y="34" width="152" height="152" rx="34" fill="#1d1d1b"/>
+  <!-- Bold Geometric P with spark accent -->
+  <path d="M90 156V64H128C148 64 162 76 162 96C162 116 148 128 128 128H112V156H90ZM112 108H126C135 108 140 103 140 96C140 89 135 84 126 84H112V108Z" fill="#f5f1ec"/>
+  <path d="M168 50L172 62L184 66L172 70L168 82L164 70L152 66L164 62L168 50Z" fill="#d3cbc2"/>
+
+  <!-- Wordmark -->
+  <text x="232" y="128" fill="#1d1d1b" font-family="Space Grotesk, Barlow Condensed, Helvetica Neue, Arial, sans-serif" font-size="94" font-weight="700" letter-spacing="-3">PicSzn</text>
+  <!-- Subtle Divider & Sub-Label -->
+  <line x1="236" y1="149" x2="590" y2="149" stroke="#1d1d1b" stroke-width="2.5"/>
+  <text x="236" y="174" fill="#1d1d1b" font-family="JetBrains Mono, monospace" font-size="16" font-weight="500" letter-spacing="4.2">AI PROMPT PLATFORM</text>
+</svg>

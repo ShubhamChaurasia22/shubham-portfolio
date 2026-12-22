@@ -1,0 +1,13 @@
+/* TEAM */
+Developer: Shubham Chaurasia
+Role: Full-Stack SFCC Developer & Founder of PicSzn
+Location: India (Remote / Global)
+Contact: shubhamchaurasia@zohomail.in
+LinkedIn: https://www.linkedin.com/in/shubham2201
+GitHub: https://github.com/shubhamchaurasia22
+
+/* SITE */
+Standards: HTML5, CSS3, TypeScript, WCAG 2.2 AA
+Framework: Next.js 15 (App Router), React 19, Tailwind CSS v4
+Database: Supabase (PostgreSQL, Storage, Auth, RLS)
+Hosting: Vercel Hobby

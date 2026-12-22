@@ -1,0 +1,35 @@
+{
+  "name": "domain-zero",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Domain Zero — Diegetic 3D/WebGL developer portfolio for Shubham Chaurasia",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fingerprintjs/fingerprintjs": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.2.5",
+    "@supabase/supabase-js": "^2.121.0",
+    "framer-motion": "^15.0.3",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.94.0",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.4",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.2"
+  }
+}

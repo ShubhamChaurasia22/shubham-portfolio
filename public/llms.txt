@@ -1,0 +1,25 @@
+# Shubham Chaurasia
+
+> Full-Stack Salesforce Commerce Cloud (SFCC) Developer with 5+ years of experience and Founder of PicSzn (4K+ active users). Builds fast e-commerce storefronts, Next.js 15 applications, and practical AI products.
+
+## Full Machine-Readable Profile
+- Complete dossier: /llms-full.txt
+- XML Sitemap: /sitemap.xml
+- Robots policy: /robots.txt
+
+## Identity & Contact
+- Name: Shubham Chaurasia
+- Role: Full-Stack SFCC Developer & Founder of PicSzn
+- Experience: 5+ years (January 2022 to Present)
+- Location: India (Remote / Global)
+- Email: shubhamchaurasia@zohomail.in
+- Phone: +91-8577974733
+- LinkedIn: https://www.linkedin.com/in/shubham2201
+- GitHub: https://github.com/shubhamchaurasia22
+- Flagship Product: PicSzn (https://www.picszn.com) with 4K+ active users
+
+## Key Pages
+- /: Broadsheet overview, featured personal builds (PicSzn, Octo), impact metrics, and client storefronts
+- /projects: Complete filterable project archive with metrics, features, and live URLs
+- /about: Full experience timeline, skills matrix, AI tools, awards, and live GitHub / WakaTime telemetry
+- /contact: Email, phone, inquiry form, and Cal.com 15-min / 30-min call booking

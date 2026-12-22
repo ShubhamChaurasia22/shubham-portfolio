@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme {
+  /* Miranda Paper Portfolio Semantic Tokens (Design.md) */
+  --color-paper-base: #d3cbc2;
+  --color-paper-alt: #cdc6be;
+  --color-paper-deep: #c4bcb2;
+  --color-ink-primary: #1d1d1b;
+  --color-ink-black: #000000;
+  --color-ink-muted: #4a4742;
+  --color-accent-press: #b43b24;
+
+  /* Backwards-mapped semantic aliases so every page renders crisp ink-on-paper */
+  --color-void-deep: #d3cbc2;
+  --color-void-mid: #cdc6be;
+  --color-gunmetal: #cbc3ba;
+  --color-hairline: #1d1d1b;
+  --color-emerald-core: #1d1d1b;
+  --color-emerald-bounce: #3a3733;
+  --color-emerald-fog: #c2b9af;
+  --color-chrome-hi: #000000;
+  --color-chrome-lo: #4a4742;
+  --color-silver-body: #1d1d1b;
+  --color-amber-molten: #b43b24;
+  --color-bronze-rest: #6e5636;
+  --color-limb-cyan: #1d1d1b;
+
+  /* Typography — Self-Hosted Editorial Stack */
+  --font-serif: "Playfair Display", "Editorial New", Georgia, serif;
+  --font-display: "Barlow Condensed", "Impact", sans-serif;
+  --font-sans: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Spacing & Radius Tokens (from Design.md) */
+  --radius-stamp: 50px;
+}
+
+:root {
+  color-scheme: light;
+  --surface-base: #d3cbc2;
+  --surface-raised: #cdc6be;
+  --surface-ink: #1d1d1b;
+  --text-primary: #1d1d1b;
+  --text-secondary: #4a4742;
+  --border-strong: #1d1d1b;
+  --border-black: #000000;
+  --accent-press: #b43b24;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--surface-base);
+  background-image:
+    radial-gradient(rgba(29, 29, 27, 0.045) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, #d7d0c7 0%, #d3cbc2 48%, #cbc3ba 100%);
+  background-size: 16px 16px, 100% 100%;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* WCAG 2.2 AA mandatory focus-visible rule */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--border-black);
+  outline-offset: 2px;
+}
+
+/* Broadsheet editorial headline treatment (replacing metallic dark chrome) */
+.text-brushed-chrome {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: #1d1d1b;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Archival eyebrow / metadata label */
+.text-pin {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Paper broadsheet panel */
+.surface-gunmetal {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+}
+
+/* Stamp pill matching radius.xs=50px from Design.md */
+.stamp-pill {
+  border-radius: 50px;
+  border: 1px solid #1d1d1b;
+}
+
+/* Unified Design.md Paper-Print Duotone Treatment (#d3cbc2 -> #cdc6be -> #1d1d1b) */
+.paper-print-frame {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #d8d1c8 0%, #d3cbc2 52%, #c7bfb5 100%);
+  border: 1px solid #1d1d1b;
+}
+
+/* Crisp photo print treatment (clean contrast, zero muddy wash) */
+.paper-print-img {
+  filter: grayscale(100%) contrast(1.1) brightness(1.02) sepia(10%);
+  transition: filter 0.4s ease, transform 0.5s ease;
+}
+
+.paper-print-frame:hover .paper-print-img {
+  filter: grayscale(18%) contrast(1.04) brightness(1.01) sepia(4%);
+}
+
+/* White-background official logos stamped natively as #1d1d1b ink on #d3cbc2 paper */
+.paper-logo-stamp {
+  mix-blend-mode: multiply;
+  filter: grayscale(100%) contrast(1.38) brightness(1.04);
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.group:hover .paper-logo-stamp {
+  filter: grayscale(0%) contrast(1.08) brightness(1.0);
+  transform: scale(1.04);
+}
+
+/* Tight cropped editorial portrait matching the paper broadsheet */
+.paper-portrait-crop {
+  object-fit: cover;
+  object-position: 50% 24%;
+  transform: scale(1.22);
+  transform-origin: 50% 22%;
+}
+
+.paper-print-frame:hover .paper-portrait-crop {
+  transform: scale(1.26);
+}
+
+/* Subtle horizontal marquee for broadsheet banner */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

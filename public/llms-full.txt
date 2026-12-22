@@ -1,0 +1,83 @@
+# Shubham Chaurasia — Complete Career & Project Dossier
+
+> Canonical AI-readable dossier for Shubham Chaurasia, Full-Stack Salesforce Commerce Cloud (SFCC) Developer (5+ years) and Founder of PicSzn (4K+ active users).
+
+## Summary
+I am a Full-Stack SFCC Developer with 5+ years of experience shipping real e-commerce storefronts and the founder of PicSzn (4K+ active users). My focus is fast pages, clean architecture, Core Web Vitals, SFCC/SFRA/PWA Kit storefronts, Next.js 15 full-stack apps, and fixing bugs at the root cause.
+
+## Contact & Profiles
+- Email: shubhamchaurasia@zohomail.in
+- Phone: +91-8577974733
+- LinkedIn: https://www.linkedin.com/in/shubham2201
+- GitHub: https://github.com/shubhamchaurasia22
+- Cal.com (15 min): https://cal.com/shubham2201/15min
+- Cal.com (30 min): https://cal.com/shubham2201/30min
+- Location: India (Remote / Global)
+
+## Impact Highlights
+- 5+ Years Experience across SFCC, React, and Next.js
+- 4K+ Active Users on PicSzn (live AI prompt platform)
+- 2+ Ideas in Progress solving real-life problems
+- 12+ Enterprise Sites delivered and optimized
+- Up to 40% storefront performance improvement via lazy loading and masonry layouts
+- 14% monthly revenue lift from warranty module and cart flyout features
+
+## Work Experience
+
+### PopSockets — SFCC Developer / Senior Frontend Contributor (Sept 2025 to Present)
+- Built and enhanced Filter Flyout, Search Flyout / New Search, Bundle Journey, Build Your Kit, Product Set, CYO (Create Your Own), Pre-Purchase Upsell, Post-Purchase Upsell, and Product Recommendation modules.
+- Implemented complete Weglot multi-language localization across frontend and backend.
+- Improved Core Web Vitals (LCP, CLS) via lazy loading, image optimization, and render-blocking resource reduction across PLP, PDP, and Home pages.
+- Built reusable Page Designer components and customizable banners.
+- Worked on custom controllers, REST APIs, OCAPI, WCAG accessibility fixes, SEO, code reviews, and merchandising collaboration.
+- Stack: SFCC, Demandware, SFRA, React.js, Node.js, OCAPI, ISML, Google Analytics, Weglot, CI/CD, Figma.
+
+### HCL Tech — Consultant / Frontend Lead (Aug 2024 to Sept 2025)
+- Managed project operations and coordinated cross-functional teams for timely delivery.
+- Core member of the SFCC technical interview panel evaluating frontend, backend, customizations, and integrations.
+- Designed and delivered structured SFCC training programs mentoring developers onto active projects.
+- Built eDealer functionality from scratch for Stanley Black & Decker.
+- Contributed to 12 sites, delivering warranty module and cart flyout resulting in a 14% monthly increase in client revenue.
+- Led frontend delivery for Richemont including localized transactional and non-transactional emails from scratch and critical P1 tickets.
+
+### Merkle, A Dentsu Company — SFCC Associate Developer (Jan 2022 to Jul 2024)
+- Delivered 3 end-to-end projects and contributed to roughly 55% of project tasks.
+- Improved storefront performance by up to 40% via lazy loading and optimized masonry layouts.
+- Built Build-A-Bear storefront from scratch (Menu Bar, PLP, PDP, Store Locator, Cart, warranty module, cart flyout).
+- Built Wacky Willy headless Salesforce PWA Kit storefront including Taiwan single-page shipping with Daum Address Locator.
+- Built Fairliar headless PWA Kit + Chakra UI storefront with OCAPI/SCAPI and dynamic Page Designer banners.
+- Stabilized G/FORE & Peter Millar storefronts (UAT, critical P1 fixes, Custom PLP, Marketing Tiles).
+- Built voice search and product customization features.
+- Awarded High Climb Award Q3 2023.
+
+## Personal Projects
+
+### PicSzn (https://www.picszn.com) — 2025 to 2026
+AI-Powered Prompt Discovery Platform & CMS (4K+ active users).
+- Architecture: Next.js 15, React 19, TypeScript, Node.js, PostgreSQL, Supabase, Cloudinary, Cloudflare, SSR/ISR.
+- Features: Zero-redeploy admin CMS, GA4 live telemetry, Google Search Console API integration, Gemini AI trend insights, automated SEO/AEO/GEO, structured schema markup.
+
+### Octo (https://octo-pink-mu.vercel.app/) — 2025 to 2026
+Enterprise Scheduling & Core HR Platform.
+- Architecture: Next.js 15, React 19, TypeScript, Tailwind CSS, TanStack Query, Radix UI, Framer Motion, React Hook Form, Zod, Java REST APIs, CI/CD.
+- Features: Interactive booking timelines, candidate interview workflows, public scheduling links, real-time license capacity charts, performance metrics dashboards.
+
+## Client Storefronts
+- PopSockets: https://www.popsocket.com
+- Stanley Black & Decker: https://www.stanleyblackanddecker.com
+- Richemont: https://www.richemont.com/
+- Build-A-Bear: https://www.buildabear.com/
+- Wacky Willy: https://www.wackywilly.co.kr/
+- Fairliar: https://fairliar.com/
+- G/FORE & Peter Millar: https://www.gfore.com
+
+## Technical Skills
+- Frontend & 3D: React.js, Next.js 15, TypeScript, JavaScript, HTML5, CSS3, SASS/SCSS, Redux, Three.js, React Three Fiber, Framer Motion, Tailwind CSS, Bootstrap, Material UI, Ant Design, Radix UI, Chakra UI, jQuery, AJAX, JSON, Vite.
+- SFCC: SFCC, SFRA, PWA Kit, ISML, Demandware, Page Designer, Content Assets, Content Slots, OCAPI, SCAPI, Custom Controllers, Business Manager Admin.
+- Backend, Data & Cloud: Node.js, REST APIs, Java REST Integration, PostgreSQL, Supabase, MongoDB, MySQL, Cloudinary, Vercel, Render, Hostinger, Cloudflare, Oracle Cloud (OCI), Azure, Amazon Bedrock, CI/CD, Git, GitHub, Bitbucket.
+- Analytics, SEO & Performance: Google Analytics (GA4), Google Tag Manager (GTM), Google Search Console API, Microsoft Clarity, SEO, AEO, GEO, Core Web Vitals (LCP, CLS), Lighthouse, Figma, JIRA.
+- AI Tools, Agents & Automation: Claude, Codex, Gemini AI, GitHub Copilot, Cursor, Antigravity, NotebookLM, Stitch, AI Agents, n8n Automation, Workflow Automation, API Integrations.
+
+## Awards & Certifications
+- High Climb Award Q3 2023 at Merkle, A Dentsu Company
+- Salesforce AI Associate Certificate

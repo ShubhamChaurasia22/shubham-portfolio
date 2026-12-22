@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" fill="none">
+  <!-- Geometric 8-Node Scheduling Hub (Octo Mark) -->
+  <circle cx="122" cy="110" r="30" fill="#1d1d1b"/>
+  <circle cx="122" cy="110" r="11" fill="#f5f1ec"/>
+  <!-- 8 Radial Connections -->
+  <g stroke="#1d1d1b" stroke-width="9" stroke-linecap="round">
+    <line x1="122" y1="42" x2="122" y2="74"/>
+    <line x1="122" y1="146" x2="122" y2="178"/>
+    <line x1="54" y1="110" x2="86" y2="110"/>
+    <line x1="158" y1="110" x2="190" y2="110"/>
+    <line x1="74" y1="62" x2="96" y2="84"/>
+    <line x1="148" y1="136" x2="170" y2="158"/>
+    <line x1="170" y1="62" x2="148" y2="84"/>
+    <line x1="96" y1="136" x2="74" y2="158"/>
+  </g>
+  <!-- Terminal Nodes -->
+  <g fill="#1d1d1b">
+    <circle cx="122" cy="36" r="8"/>
+    <circle cx="122" cy="184" r="8"/>
+    <circle cx="48" cy="110" r="8"/>
+    <circle cx="196" cy="110" r="8"/>
+    <circle cx="69" cy="57" r="7"/>
+    <circle cx="175" cy="163" r="7"/>
+    <circle cx="175" cy="57" r="7"/>
+    <circle cx="69" cy="163" r="7"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="238" y="128" fill="#1d1d1b" font-family="Space Grotesk, Barlow Condensed, Helvetica Neue, Arial, sans-serif" font-size="98" font-weight="700" letter-spacing="8">OCTO</text>
+  <!-- Subtle Divider & Sub-Label -->
+  <line x1="242" y1="149" x2="588" y2="149" stroke="#1d1d1b" stroke-width="2.5"/>
+  <text x="242" y="174" fill="#1d1d1b" font-family="JetBrains Mono, monospace" font-size="16" font-weight="500" letter-spacing="3.5">SCHEDULING &amp; CORE HR</text>
+</svg>
