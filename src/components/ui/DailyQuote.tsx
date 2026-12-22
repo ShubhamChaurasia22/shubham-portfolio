@@ -6,12 +6,15 @@ export function DailyQuote() {
   const [quote, setQuote] = useState<{ q: string; a: string } | null>(null);
 
   useEffect(() => {
-    fetch("/api/quote")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.q) setQuote(d);
-      })
-      .catch(() => {});
+    const id = window.setTimeout(() => {
+      fetch("/api/quote")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.q) setQuote(d);
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => window.clearTimeout(id);
   }, []);
 
   if (!quote) return null;

@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowRight, FileDown } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import {
@@ -29,14 +26,9 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-8 pt-6 pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 border border-ink-primary bg-paper-alt">
           {/* Left Feature Card: Personal Build — PicSzn */}
-          <motion.article
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            className="group lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-ink-primary flex flex-col justify-between gap-4"
-          >
+          <article className="group lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-ink-primary flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <ProjectVisual project={picszn} />
+              <ProjectVisual project={picszn} priority />
               <div className="flex items-center justify-between gap-2 pt-1">
                 <span className="font-editorial font-bold text-2xl tracking-tight">
                   {picszn.name}
@@ -54,7 +46,7 @@ export default function HomePage() {
                 href="/projects/picszn"
                 className="text-pin text-ink-primary hover:text-accent-press inline-flex items-center gap-1"
               >
-                Case Study <ArrowRight className="h-3.5 w-3.5" />
+                PicSzn Case Study <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <a
                 href={picszn.liveUrl}
@@ -62,22 +54,17 @@ export default function HomePage() {
                 rel="noreferrer"
                 className="text-pin text-ink-muted hover:text-ink-black inline-flex items-center gap-0.5"
               >
-                Live <ArrowUpRight className="h-3.5 w-3.5" />
+                Visit PicSzn <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
-          </motion.article>
+          </article>
 
           {/* Center Statement Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, delay: 0.03 }}
-            className="lg:col-span-4 p-8 border-b lg:border-b-0 lg:border-r border-ink-primary flex flex-col items-center justify-center text-center gap-4 bg-paper-base"
-          >
+          <div className="lg:col-span-4 p-8 border-b lg:border-b-0 lg:border-r border-ink-primary flex flex-col items-center justify-center text-center gap-4 bg-paper-base">
             <p className="text-pin text-ink-muted">VOL. 05 · EDITION 2026</p>
-            <h2 className="font-display text-5xl sm:text-6xl uppercase tracking-tight leading-[0.9] text-ink-black">
+            <p className="font-display text-5xl sm:text-6xl uppercase tracking-tight leading-[0.9] text-ink-black">
               Shipped Stuff.
-            </h2>
+            </p>
             <p className="font-editorial italic text-xl leading-snug text-ink-primary max-w-xs">
               5+ years of SFCC storefronts, Next.js apps, and a healthy dislike
               for slow loading spinners.
@@ -94,20 +81,15 @@ export default function HomePage() {
                 download
                 className="stamp-pill px-4 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors inline-flex items-center gap-1"
               >
-                <FileDown className="h-3.5 w-3.5" /> Resume PDF
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" /> Resume PDF
               </a>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Feature Card: Personal Build — Octo */}
-          <motion.article
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, delay: 0.05 }}
-            className="group lg:col-span-4 p-6 flex flex-col justify-between gap-4"
-          >
+          <article className="group lg:col-span-4 p-6 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <ProjectVisual project={octo} />
+              <ProjectVisual project={octo} priority />
               <div className="flex items-center justify-between gap-2 pt-1">
                 <span className="font-editorial font-bold text-2xl tracking-tight">
                   {octo.name}
@@ -125,7 +107,7 @@ export default function HomePage() {
                 href="/projects/octo"
                 className="text-pin text-ink-primary hover:text-accent-press inline-flex items-center gap-1"
               >
-                Case Study <ArrowRight className="h-3.5 w-3.5" />
+                Octo Case Study <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <a
                 href={octo.liveUrl}
@@ -133,19 +115,14 @@ export default function HomePage() {
                 rel="noreferrer"
                 className="text-pin text-ink-muted hover:text-ink-black inline-flex items-center gap-0.5"
               >
-                Link <ArrowUpRight className="h-3.5 w-3.5" />
+                Visit Octo <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
-          </motion.article>
+          </article>
         </div>
 
         {/* Giant Full-Width Broadsheet Masthead Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, delay: 0.06 }}
-          className="mt-6 bg-ink-primary text-paper-base px-4 sm:px-8 py-6 sm:py-10 text-center overflow-hidden"
-        >
+        <div className="mt-6 bg-ink-primary text-paper-base px-4 sm:px-8 py-6 sm:py-10 text-center overflow-hidden">
           <h1 className="font-display font-extrabold uppercase tracking-[-0.02em] leading-[0.82] text-[20vw] sm:text-[17vw] lg:text-[15.5vw] select-none">
             SHUBHAM
           </h1>
@@ -154,7 +131,7 @@ export default function HomePage() {
             <span>POPSOCKETS · HCL TECH · MERKLE</span>
             <span>5+ YEARS EXPERIENCE</span>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* =========================================================
@@ -206,6 +183,8 @@ export default function HomePage() {
                 <img
                   src="/images/shubham-profile.jpg"
                   alt={siteConfig.owner.fullName}
+                  width={500}
+                  height={500}
                   loading="lazy"
                   decoding="async"
                   className="paper-print-img paper-portrait-crop h-full w-full"
@@ -301,17 +280,19 @@ export default function HomePage() {
               <div className="flex items-center justify-between text-pin pt-3 border-t border-ink-primary/25">
                 <Link
                   href={`/projects/${proj.slug}`}
+                  aria-label={`Read Case Study: ${proj.name}`}
                   className="text-ink-primary hover:text-accent-press inline-flex items-center gap-1"
                 >
-                  Details <ArrowRight className="h-3.5 w-3.5" />
+                  Read Case Study <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <a
                   href={proj.liveUrl}
                   target="_blank"
                   rel="noreferrer"
+                  aria-label={`Visit ${proj.name}`}
                   className="text-ink-muted hover:text-ink-black inline-flex items-center gap-0.5"
                 >
-                  Visit Site <ArrowUpRight className="h-3.5 w-3.5" />
+                  Visit {proj.name} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </article>
@@ -348,9 +329,9 @@ export default function HomePage() {
             href="/contact"
             className="border-r border-b border-ink-primary p-8 bg-accent-press text-paper-base hover:bg-ink-primary transition-colors space-y-2"
           >
-            <p className="text-pin opacity-85">NO. 03</p>
+            <p className="text-pin text-paper-base">NO. 03</p>
             <h3 className="font-display text-4xl uppercase">Say Hello</h3>
-            <p className="text-sm opacity-90">
+            <p className="text-sm text-paper-base">
               {siteConfig.contact.email} · {siteConfig.contact.phone}
             </p>
           </Link>

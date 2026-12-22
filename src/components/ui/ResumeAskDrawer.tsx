@@ -59,7 +59,7 @@ export function ResumeAskDrawer() {
         aria-label="Ask AI about Shubham's resume"
       >
         <Sparkles className="h-3.5 w-3.5 text-accent-press" />
-        <span>Ask My CV</span>
+        <span>Ask My Resume</span>
       </button>
     );
   }

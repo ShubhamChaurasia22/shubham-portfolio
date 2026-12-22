@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, BarChart3, Layers, ExternalLink, GitBranch } from "lucide-react";
 import { getProjectBySlug, projects } from "@/data/portfolio";
 import { ProjectVisual } from "@/components/ui/ProjectVisual";
+import { CaseStudyReadingBar } from "@/components/ui/CaseStudyReadingBar";
+import { CaseStudyActions } from "@/components/ui/CaseStudyActions";
+import { PerformanceSimulator } from "@/components/projects/PerformanceSimulator";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
 export function generateStaticParams() {
@@ -99,12 +102,15 @@ export default async function ProjectDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
       />
       <article className="mx-auto max-w-4xl px-6 pb-24 space-y-12">
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-2 text-pin text-silver-body hover:text-emerald-core transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to All Projects
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 text-pin text-silver-body hover:text-emerald-core transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to All Projects
+          </Link>
+          <CaseStudyReadingBar />
+        </div>
 
         <header className="space-y-4 border-b border-hairline pb-8">
           <div className="flex flex-wrap items-center gap-3">
@@ -150,6 +156,20 @@ export default async function ProjectDetailPage({
           )}
         </header>
 
+        <CaseStudyActions
+          name={project.name}
+          subtitle={project.subtitle}
+          role={project.role}
+          period={project.period}
+          clientOrOrg={project.clientOrOrg}
+          summary={project.summary}
+          challenge={project.challenge}
+          solution={project.solution}
+          stack={project.stack}
+          liveUrl={project.liveUrl}
+          slug={project.slug}
+        />
+
         <ProjectVisual project={project} className="border-2" />
 
         {/* Visual Capability / Architecture Chart */}
@@ -187,6 +207,8 @@ export default async function ProjectDetailPage({
             <p className="text-sm text-silver-body leading-relaxed">{project.solution}</p>
           </div>
         </section>
+
+        <PerformanceSimulator projectName={project.name} category={project.category} />
 
         {/* Complete Feature List (e.g. PopSockets flyouts/upsells, Octo timelines, PicSzn CMS) */}
         {project.features && project.features.length > 0 && (

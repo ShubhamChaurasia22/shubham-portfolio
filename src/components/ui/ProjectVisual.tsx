@@ -3,6 +3,7 @@ import type { ResumeProject } from "@/data/portfolio";
 interface ProjectVisualProps {
   project: ResumeProject;
   className?: string;
+  priority?: boolean;
 }
 
 const STAMPED_LOGO_SLUGS = new Set([
@@ -15,7 +16,11 @@ const STAMPED_LOGO_SLUGS = new Set([
   "octo",
 ]);
 
-export function ProjectVisual({ project, className = "" }: ProjectVisualProps) {
+export function ProjectVisual({
+  project,
+  className = "",
+  priority = false,
+}: ProjectVisualProps) {
   const isStampedLogo = STAMPED_LOGO_SLUGS.has(project.slug);
 
   if (project.image) {
@@ -28,8 +33,11 @@ export function ProjectVisual({ project, className = "" }: ProjectVisualProps) {
         <img
           src={project.image}
           alt={`${project.name}: ${project.subtitle}`}
-          loading="lazy"
-          decoding="async"
+          width={600}
+          height={400}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding={priority ? "sync" : "async"}
           className={
             isStampedLogo
               ? "paper-logo-stamp max-h-full max-w-full object-contain"

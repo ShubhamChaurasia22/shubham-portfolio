@@ -122,13 +122,13 @@ export function PaperSoundToggle() {
       onClick={toggle}
       aria-label={enabled ? "Mute paper click sound" : "Enable subtle paper click sound"}
       title={enabled ? "Sound ON" : "Sound OFF"}
-      className={`inline-flex items-center justify-center border p-1.5 transition-colors cursor-pointer ${
+      className={`inline-flex h-8 w-8 items-center justify-center border border-ink-primary leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base cursor-pointer ${
         enabled
-          ? "border-ink-primary bg-ink-primary text-paper-base"
-          : "border-ink-primary/60 text-ink-primary hover:bg-ink-primary hover:text-paper-base"
+          ? "bg-ink-primary text-paper-base hover:bg-accent-press hover:border-accent-press"
+          : "bg-transparent text-ink-primary hover:bg-ink-primary hover:text-paper-base"
       }`}
     >
-      {enabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+      {enabled ? <Volume2 className="h-3.5 w-3.5 shrink-0" /> : <VolumeX className="h-3.5 w-3.5 shrink-0" />}
     </button>
   );
 }

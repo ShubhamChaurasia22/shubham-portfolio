@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Mail, Phone, Copy, Check, Globe, GitBranch, FileDown, Send, Calendar } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { getOrCreateVisitorKey } from "@/components/telemetry/VisitorTracker";
+import { InkGuestbook } from "@/components/ui/InkGuestbook";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
 export default function ContactPage() {
@@ -225,6 +226,8 @@ export default function ContactPage() {
             </div>
           </form>
         </div>
+
+        <InkGuestbook />
       </section>
       <SiteFooter />
     </main>

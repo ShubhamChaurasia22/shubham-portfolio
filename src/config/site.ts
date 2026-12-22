@@ -84,8 +84,10 @@ export const siteConfig: SiteConfig = {
   nav: [
     { label: "Home", href: "/", code: "00" },
     { label: "Projects", href: "/projects", code: "01" },
-    { label: "About", href: "/about", code: "02" },
-    { label: "Contact", href: "/contact", code: "03" },
+    { label: "Story", href: "/story", code: "02" },
+    { label: "JD Match", href: "/match", code: "03" },
+    { label: "About", href: "/about", code: "04" },
+    { label: "Contact", href: "/contact", code: "05" },
   ],
   links: [
     {
