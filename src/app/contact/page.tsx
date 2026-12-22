@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Mail, Phone, Copy, Check, Globe, GitBranch, FileDown, Send, Calendar } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { getOrCreateVisitorKey } from "@/components/telemetry/VisitorTracker";
+import { trackEvent } from "@/lib/analytics";
 import { InkGuestbook } from "@/components/ui/InkGuestbook";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
@@ -19,6 +20,7 @@ export default function ContactPage() {
     try {
       await navigator.clipboard.writeText(siteConfig.contact.email);
       setCopiedEmail(true);
+      trackEvent("email_copy", { location: "contact_page" });
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       // ignore
@@ -44,6 +46,9 @@ export default function ContactPage() {
         }),
       });
       if (!res.ok) throw new Error("Failed");
+      trackEvent("contact_form_submit", {
+        subject: subject.trim() || "Portfolio Inquiry",
+      });
       setStatus("sent");
       setName("");
       setEmail("");

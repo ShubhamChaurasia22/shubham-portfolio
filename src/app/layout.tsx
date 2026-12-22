@@ -12,6 +12,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { SiteNav } from "@/components/ui/SiteNav";
 import { VisitorTracker } from "@/components/telemetry/VisitorTracker";
+import { AnalyticsTracker } from "@/components/telemetry/AnalyticsTracker";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import { GlobalOverlays } from "@/components/ui/GlobalOverlays";
@@ -158,6 +159,17 @@ export default function RootLayout({
         <SmoothScroll />
         <RouteProgress />
         <VisitorTracker />
+        <AnalyticsTracker />
+        {process.env.NEXT_PUBLIC_GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${process.env.NEXT_PUBLIC_GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        )}
         <SiteNav />
         {children}
         <GlobalOverlays />

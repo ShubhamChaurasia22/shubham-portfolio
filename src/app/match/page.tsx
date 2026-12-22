@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Sparkles, CheckCircle2, Calendar, Copy, Check, ArrowRight } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
 interface MatchResult {
@@ -43,7 +44,12 @@ export default function MatchPage() {
       if (!data?.ok || !data?.result) {
         setError(data?.error || "Could not analyze right now.");
       } else {
-        setResult(data.result as MatchResult);
+        const matchData = data.result as MatchResult;
+        setResult(matchData);
+        trackEvent("jd_match_submit", {
+          match_score: matchData.score,
+          verdict: matchData.verdict,
+        });
       }
     } catch {
       setError("Network error. Please try again.");
