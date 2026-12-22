@@ -1,8 +1,9 @@
 import { siteConfig } from "@/config/site";
 import { achievements, projects, skillGroups } from "@/data/portfolio";
+import { getSiteUrl } from "@/lib/site-url";
 
 export function JsonLd() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
   const allSkills = skillGroups.flatMap((g) => g.items);
 
   const graph = {
