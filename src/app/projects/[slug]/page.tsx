@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, BarChart3, Layers, ExternalLink, GitBranch } from "lucide-react";
 import { getProjectBySlug, projects } from "@/data/portfolio";
+import { getSiteUrl } from "@/lib/site-url";
 import { ProjectVisual } from "@/components/ui/ProjectVisual";
 import { CaseStudyReadingBar } from "@/components/ui/CaseStudyReadingBar";
 import { CaseStudyActions } from "@/components/ui/CaseStudyActions";
@@ -64,7 +65,7 @@ export default async function ProjectDetailPage({
 
   const currentIdx = projects.findIndex((p) => p.slug === slug);
   const nextProject = projects[(currentIdx + 1) % projects.length];
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
 
   const projectJsonLd = {
     "@context": "https://schema.org",
