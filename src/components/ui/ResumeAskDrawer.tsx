@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Sparkles, X, Send } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 const QUICK_PROMPTS = [
   "What did Shubham build at PopSockets?",
@@ -26,6 +27,7 @@ export function ResumeAskDrawer() {
   const ask = async (q: string) => {
     const cleaned = q.trim();
     if (!cleaned) return;
+    trackEvent("ai_ask_submit", { question_length: cleaned.length });
     setLoading(true);
     setAnswer(null);
     setSource(null);

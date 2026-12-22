@@ -2,17 +2,20 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Lock } from "lucide-react";
+import { Lock, Eye, EyeOff } from "lucide-react";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 const OWNER_EMAIL = "shubhamchaurasia@zohomail.in";
+const SESSION_WINDOW_MS = 15 * 60 * 1000;
 
 export default function SecretWarGatePage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   // If already holding a valid owner session, go straight to /battleworld
   useEffect(() => {
@@ -30,7 +33,7 @@ export default function SecretWarGatePage() {
     });
   }, [router]);
 
-  const handleRequestLink = async (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setMessage(null);
     setIsError(false);
@@ -38,7 +41,13 @@ export default function SecretWarGatePage() {
     const cleaned = email.trim().toLowerCase();
     if (cleaned !== OWNER_EMAIL) {
       setIsError(true);
-      setMessage("Access denied. Magic links are restricted exclusively to the owner email.");
+      setMessage("Access denied. Login is restricted exclusively to the owner email.");
+      return;
+    }
+
+    if (!password) {
+      setIsError(true);
+      setMessage("Please enter your password.");
       return;
     }
 
@@ -49,16 +58,12 @@ export default function SecretWarGatePage() {
       return;
     }
 
-    setSending(true);
-    const redirectTarget = `${window.location.origin}/battleworld`;
-    const { error } = await supabase.auth.signInWithOtp({
+    setSigningIn(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: OWNER_EMAIL,
-      options: {
-        emailRedirectTo: redirectTarget,
-        shouldCreateUser: true,
-      },
+      password,
     });
-    setSending(false);
+    setSigningIn(false);
 
     if (error) {
       setIsError(true);
@@ -66,11 +71,15 @@ export default function SecretWarGatePage() {
       return;
     }
 
-    // Store fresh 15-min issuance hint (actual session timer starts on arrival in /battleworld)
-    window.localStorage.setItem("bw_link_sent_at", String(Date.now()));
-    setMessage(
-      "Magic link dispatched to shubhamchaurasia@zohomail.in. It opens Battleworld directly and stays active for 15 minutes."
-    );
+    if (data.user?.email?.toLowerCase() !== OWNER_EMAIL) {
+      await supabase.auth.signOut();
+      setIsError(true);
+      setMessage("Access denied.");
+      return;
+    }
+
+    window.localStorage.setItem("bw_session_exp", String(Date.now() + SESSION_WINDOW_MS));
+    router.replace("/battleworld");
   };
 
   return (
@@ -88,33 +97,56 @@ export default function SecretWarGatePage() {
           </p>
         </div>
 
-        <form onSubmit={handleRequestLink} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-3.5">
           <input
             type="email"
             required
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Authorized owner email"
-            className="w-full bg-paper-base border border-ink-primary px-3.5 py-2.5 text-sm text-ink-primary outline-none"
+            className="w-full bg-paper-base border border-ink-primary px-3.5 py-2.5 text-sm text-ink-primary outline-none focus:border-accent-press"
           />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full bg-paper-base border border-ink-primary px-3.5 py-2.5 pr-10 text-sm text-ink-primary outline-none focus:border-accent-press"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((p) => !p)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
           <button
             type="submit"
-            disabled={sending}
+            disabled={signingIn}
             className="w-full bg-ink-primary text-paper-base py-2.5 text-pin font-medium hover:bg-accent-press transition-colors cursor-pointer disabled:opacity-60"
           >
-            {sending ? "Dispatching..." : "Send 15-Min Magic Link"}
+            {signingIn ? "Verifying..." : "Enter Battleworld"}
           </button>
         </form>
 
         {message && (
           <p
-            className={`text-xs text-center leading-relaxed font-medium ${
-              isError ? "text-accent-press" : "text-ink-primary"
-            }`}
+            className={`text-xs text-center leading-relaxed font-medium ${isError ? "text-accent-press" : "text-ink-primary"
+              }`}
           >
             {message}
           </p>
         )}
+
+        <p className="text-[11px] text-ink-muted text-center leading-relaxed">
+          Set or reset your password inside Supabase Dashboard → Authentication → Users.
+        </p>
 
         {process.env.NODE_ENV === "development" && (
           <div className="border-t border-ink-primary/25 pt-4 text-center">
@@ -122,7 +154,7 @@ export default function SecretWarGatePage() {
               type="button"
               onClick={() => {
                 window.localStorage.setItem("bw_dev_preview", "1");
-                window.localStorage.setItem("bw_session_exp", String(Date.now() + 15 * 60 * 1000));
+                window.localStorage.setItem("bw_session_exp", String(Date.now() + SESSION_WINDOW_MS));
                 router.push("/battleworld");
               }}
               className="text-pin text-ink-muted hover:text-accent-press underline cursor-pointer"
