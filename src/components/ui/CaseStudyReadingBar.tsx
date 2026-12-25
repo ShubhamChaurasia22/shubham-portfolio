@@ -1,25 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Share2, Check } from "lucide-react";
 
 export function CaseStudyReadingBar() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const bar = barRef.current;
+      if (!bar) return;
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
-      if (max <= 0) {
-        setProgress(0);
-        return;
-      }
-      setProgress(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const copyLink = async () => {
@@ -35,9 +46,10 @@ export function CaseStudyReadingBar() {
   return (
     <>
       <div
+        ref={barRef}
         aria-hidden
-        className="fixed top-0 left-0 z-[90] h-[3px] bg-accent-press transition-[width] duration-75"
-        style={{ width: `${progress}%` }}
+        className="no-print fixed top-0 left-0 right-0 z-[90] h-[3px] origin-left bg-accent-press pointer-events-none"
+        style={{ transform: "scaleX(0)" }}
       />
       <button
         type="button"

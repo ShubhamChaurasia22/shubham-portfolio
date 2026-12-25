@@ -44,13 +44,24 @@ const CHAPTERS = [
   {
     num: "04",
     period: "2025 to PRESENT",
-    company: "PicSzn & Octo",
+    company: "PicSzn, Octo & BYOP",
     headline: "Founder mode: shipping my own products.",
     stat: "4K+",
     statLabel: "Active Users on PicSzn",
-    body: "Built PicSzn (Next.js 15, Supabase, PostgreSQL, Gemini AI, GA4 & GSC API, zero-redeploy CMS) now serving 4K+ active users, alongside Octo for interactive scheduling & Core HR workflows. Always tinkering on the next real-world problem.",
-    tags: ["PicSzn", "Octo", "Next.js 15", "Supabase", "Gemini AI"],
+    body: "Built PicSzn (Next.js 15, Supabase, PostgreSQL, Gemini AI, GA4 & GSC API, zero-redeploy CMS) now serving 4K+ active users, Octo for interactive scheduling & Core HR workflows, and BYOP (Bring Your Own Pharmacy) in Public Beta for retail chemists and hospital pharmacies.",
+    tags: ["PicSzn", "Octo", "BYOP", "Next.js 15", "Supabase", "Gemini AI"],
     href: "/projects/picszn",
+  },
+  {
+    num: "05",
+    period: "2026 · PUBLIC BETA",
+    company: "BYOP (Bring Your Own Pharmacy)",
+    headline: "Taking retail & hospital pharmacies online cleanly.",
+    stat: "BETA",
+    statLabel: "Pan-India Pharmacy SaaS",
+    body: "Building BYOP (byop-beige.vercel.app), a Pan-India pharmacy website builder and counter QR compliance register for retail chemists and hospital pharmacies. Automates Form 20/21 drug license display, registered pharmacist verification, DPDP 2023 privacy, and Marg ERP / Busy / Tally stock & PTR-PTC sync.",
+    tags: ["Form 20/21 QR", "Marg / Busy / Tally", "Pharmacist Verify", "DPDP 2023"],
+    href: "/projects/byop",
   },
 ];
 
@@ -107,7 +118,7 @@ export default function StoryPage() {
       {/* Mobile-only Sticky Chapter Jumper */}
       <nav
         aria-label="Story chapters"
-        className="lg:hidden sticky top-14 z-30 flex items-center gap-2 overflow-x-auto border-b border-ink-primary bg-paper-base/95 px-4 py-2.5 backdrop-blur-sm"
+        className="lg:hidden sticky top-14 z-30 flex items-center gap-2 overflow-x-auto border-b border-ink-primary bg-paper-base px-4 py-2.5"
       >
         {CHAPTERS.map((ch) => (
           <a
@@ -133,7 +144,7 @@ export default function StoryPage() {
               className="scroll-mt-28 w-full lg:w-[82vw] xl:w-[72vw] min-h-0 lg:min-h-[78vh] shrink-0 border-b lg:border-b-0 lg:border-r border-ink-primary p-5 sm:p-10 lg:p-16 flex flex-col justify-between gap-6 bg-paper-alt/60 odd:bg-paper-base"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-primary/30 pb-3 lg:pb-4">
-                <span className="text-pin text-accent-press">CHAPTER {ch.num} / 04</span>
+                <span className="text-pin text-accent-press">CHAPTER {ch.num} / 05</span>
                 <span className="text-pin text-ink-muted">{ch.period}</span>
               </div>
 
@@ -171,7 +182,7 @@ export default function StoryPage() {
                 >
                   Open Case Study <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                {ch.num === "04" && (
+                {ch.num === "05" && (
                   <Link
                     href="/match"
                     className="bg-accent-press text-paper-base px-4 py-2 text-pin hover:bg-ink-primary transition-colors"
