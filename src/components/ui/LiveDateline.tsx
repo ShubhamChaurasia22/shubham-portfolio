@@ -12,6 +12,7 @@ export function LiveDateline() {
 
   useEffect(() => {
     const tick = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
       try {
         const formatted = new Intl.DateTimeFormat("en-IN", {
           timeZone: "Asia/Kolkata",
@@ -25,11 +26,28 @@ export function LiveDateline() {
       }
     };
     tick();
-    const id = window.setInterval(tick, 30000);
-    return () => window.clearInterval(id);
+    const id = window.setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, []);
 
   useEffect(() => {
+    try {
+      const cached = window.sessionStorage.getItem("dz_weather_cache");
+      if (cached) {
+        const parsed = JSON.parse(cached) as { temp: number; ts: number };
+        if (Date.now() - parsed.ts < 15 * 60 * 1000) {
+          setTemp(parsed.temp);
+          return;
+        }
+      }
+    } catch {
+      // ignore
+    }
+
     const id = window.setTimeout(() => {
       // Lucknow coordinates (India) — free keyless Open-Meteo API
       fetch(
@@ -38,7 +56,18 @@ export function LiveDateline() {
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           const t = j?.current?.temperature_2m;
-          if (typeof t === "number") setTemp(Math.round(t));
+          if (typeof t === "number") {
+            const rounded = Math.round(t);
+            setTemp(rounded);
+            try {
+              window.sessionStorage.setItem(
+                "dz_weather_cache",
+                JSON.stringify({ temp: rounded, ts: Date.now() })
+              );
+            } catch {
+              // ignore
+            }
+          }
         })
         .catch(() => {});
     }, 1800);
