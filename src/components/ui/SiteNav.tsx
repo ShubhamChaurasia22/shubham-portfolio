@@ -37,7 +37,7 @@ export function SiteNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-ink-primary bg-paper-base/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-ink-primary bg-paper-base">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8 h-14">
           {/* Left: Live IST Clock & Open-Meteo Weather */}
           <LiveDateline />

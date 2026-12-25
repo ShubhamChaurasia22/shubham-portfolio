@@ -31,10 +31,13 @@ export function AnalyticsTracker() {
     return () => window.cancelAnimationFrame(raf);
   }, [pathname]);
 
-  // 2. Scroll Depth Milestones (25%, 50%, 75%, 90%)
+  // 2. Scroll Depth Milestones (25%, 50%, 75%, 90%) — throttled to save CPU
   useEffect(() => {
     if (!pathname) return;
-    const onScroll = () => {
+    let timeoutId: number | null = null;
+
+    const measure = () => {
+      timeoutId = null;
       const doc = document.documentElement;
       const scrollable = doc.scrollHeight - window.innerHeight;
       if (scrollable <= 120) return;
@@ -50,8 +53,16 @@ export function AnalyticsTracker() {
       }
     };
 
+    const onScroll = () => {
+      if (timeoutId !== null) return;
+      timeoutId = window.setTimeout(measure, 180);
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [pathname]);
 
   // 3. Global Click Tracking (Resume PDF, Cal.com, Email/Phone, Outbound Projects)

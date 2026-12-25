@@ -14,6 +14,7 @@ const STAMPED_LOGO_SLUGS = new Set([
   "wacky-willy",
   "picszn",
   "octo",
+  "byop",
 ]);
 
 export function ProjectVisual({

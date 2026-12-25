@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" fill="none">
+  <rect x="44" y="50" width="80" height="80" rx="18" fill="#1d1d1b"/>
+  <path d="M61 75C61 71.13 64.13 68 68 68H100C103.87 68 107 71.13 107 75V78H61V75Z" fill="#d3cbc2"/>
+  <path d="M64 87V106C64 109.31 66.69 112 70 112H76M92 112H98C101.31 112 104 109.31 104 106V87" stroke="#d3cbc2" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M80 83H88V91H96V99H88V107H80V99H72V91H80V83Z" fill="#d3cbc2"/>
+  <text x="142" y="96" font-family="Georgia, serif" font-weight="700" font-size="44" letter-spacing="2" fill="#1d1d1b">BYOP</text>
+  <text x="144" y="120" font-family="monospace" font-size="11" letter-spacing="2.2" fill="#4a4742">PHARMACY · BETA</text>
+</svg>

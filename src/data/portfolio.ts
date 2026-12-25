@@ -174,6 +174,59 @@ export const projects: ResumeProject[] = [
     liveUrl: "https://octo-pink-mu.vercel.app/",
     repoUrl: "https://github.com/shubhamchaurasia22",
   },
+  {
+    slug: "byop",
+    name: "BYOP",
+    subtitle: "Bring Your Own Pharmacy · Counter QR & Compliance SaaS (Beta)",
+    ownership: "personal",
+    category: "fullstack",
+    clientOrOrg: "Ongoing Personal SaaS (Public Beta)",
+    period: "2026 · Public Beta",
+    role: "Founder, Architect & Full-Stack Developer",
+    impactBadge: "Pan-India · Beta v1",
+    image: "/images/projects/byop.svg",
+    summary:
+      "Pan-India pharmacy website builder, counter QR register, and regulatory compliance SaaS for retail chemists and hospital pharmacies. Syncs Marg ERP, Busy, or Tally exports into inspection-ready Form 20/21 drug license disclosures, registered pharmacist verification, and live PTR/PTC rate transparency.",
+    challenge:
+      "Retail chemists and hospital pharmacies in India struggle with manual Drug Inspector compliance checks (Form 20/21 display, pharmacist presence proof, DPDP 2023 privacy) and offline-only billing ERPs like Marg, Busy, and Tally.",
+    solution:
+      "Built a zero-friction SaaS studio where any retail or hospital pharmacy can launch an inspection-ready storefront and counter QR register in minutes, complete with automated 15-point compliance checklists and ERP stock/rate export syncing.",
+    highlights: [
+      "Built counter QR register & live storefront generator tailored for Indian retail chemists and hospital pharmacies.",
+      "Automated Form 20 & Form 21 Drug License disclosure and Registered Pharmacist verification pages.",
+      "Designed Marg ERP, Busy, and Tally stock/PTR-PTC rate export sync to protect retail margins and show live stock.",
+      "Shipped built-in 15-point Drug Inspector readiness checklist, Pan-India compliance guide, and DPDP 2023 privacy templates.",
+    ],
+    features: [
+      "Form 20 / Form 21 QR Display",
+      "Registered Pharmacist Verification",
+      "Marg ERP / Busy / Tally Sync",
+      "Hospital Pharmacy PTR / PTC Rates",
+      "15-Point Inspection Checklist",
+      "Pan-India Compliance Guide",
+      "DPDP 2023 Privacy & Grievance Pages",
+      "Instant Storefront Builder (Beta)",
+    ],
+    metrics: [
+      { label: "Compliance Checklist", value: 100, display: "15-Point Ready", tone: "emerald" },
+      { label: "ERP Export Support", value: 92, display: "Marg / Busy / Tally", tone: "cyan" },
+      { label: "Pan-India Beta", value: 88, display: "Public Beta v1", tone: "amber" },
+      { label: "Counter QR Speed", value: 96, display: "< 1s Scan", tone: "emerald" },
+    ],
+    stack: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "JSON-LD SEO",
+      "DPDP 2023",
+      "Vercel",
+    ],
+    featured: true,
+    accent: "emerald",
+    liveUrl: "https://byop-beige.vercel.app/",
+    repoUrl: "https://github.com/shubhamchaurasia22",
+  },
 
   /* ===================== ENTERPRISE & CLIENT STOREFRONTS ===================== */
   {
