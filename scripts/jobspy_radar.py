@@ -40,8 +40,13 @@ def main():
     rows = []
     for s in SEARCHES:
         try:
+            sites = (
+                ["indeed", "linkedin", "naukri", "glassdoor", "google"]
+                if s["country"] == "India"
+                else ["indeed", "linkedin", "glassdoor", "google"]
+            )
             df = scrape_jobs(
-                site_name=["indeed", "linkedin", "glassdoor", "google"],
+                site_name=sites,
                 search_term=s["term"],
                 location=s["location"],
                 results_wanted=10,
