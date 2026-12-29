@@ -36,6 +36,7 @@ export function InkGuestbook() {
   const currentStrokeRef = useRef<string[]>([]);
 
   const [stamps, setStamps] = useState<StampEntry[]>([]);
+  const [visibleCount, setVisibleCount] = useState(4);
   const [authorName, setAuthorName] = useState("");
   const [roleOrCity, setRoleOrCity] = useState("");
   const [note, setNote] = useState("");
@@ -278,33 +279,44 @@ export function InkGuestbook() {
               Be the first to stamp the broadsheet with an ink signature.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
-              {stamps.map((s) => (
-                <div
-                  key={s.id}
-                  className="border border-ink-primary bg-paper-base p-3 space-y-2"
-                >
-                  <svg
-                    viewBox="0 0 280 110"
-                    className="w-full h-16 border-b border-ink-primary/20"
-                    aria-label={`Ink stamp by ${s.author_name}`}
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {stamps.slice(0, visibleCount).map((s) => (
+                  <div
+                    key={s.id}
+                    className="border border-ink-primary bg-paper-base p-3 space-y-2"
                   >
-                    <path
-                      d={s.svg_path}
-                      fill="none"
-                      stroke="#1d1d1b"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <p className="text-xs text-ink-primary leading-snug">{s.note}</p>
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase text-ink-muted">
-                    <span>{s.author_name}</span>
-                    {s.role_or_city && <span>{s.role_or_city}</span>}
+                    <svg
+                      viewBox="0 0 280 110"
+                      className="w-full h-16 border-b border-ink-primary/20"
+                      aria-label={`Ink stamp by ${s.author_name}`}
+                    >
+                      <path
+                        d={s.svg_path}
+                        fill="none"
+                        stroke="#1d1d1b"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <p className="text-xs text-ink-primary leading-snug">{s.note}</p>
+                    <div className="flex items-center justify-between text-[10px] font-mono uppercase text-ink-muted">
+                      <span>{s.author_name}</span>
+                      {s.role_or_city && <span>{s.role_or_city}</span>}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
+              {stamps.length > visibleCount && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((n) => n + 4)}
+                  className="w-full border border-ink-primary bg-paper-base py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors cursor-pointer"
+                >
+                  Load More Stamps ({stamps.length - visibleCount} remaining)
+                </button>
+              )}
             </div>
           )}
         </div>

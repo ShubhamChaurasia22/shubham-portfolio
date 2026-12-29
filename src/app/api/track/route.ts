@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 function isLocalHostHeader(hostHeader: string): boolean {
   const host = hostHeader.split(":")[0]?.toLowerCase() ?? "";
@@ -24,6 +25,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, skipped: "local-dev" });
     }
 
+    const rl = await checkRateLimit(req, {
+      keyPrefix: "track",
+      limit: 40,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json({ ok: true, skipped: "rate-limited" }, { status: 429 });
+    }
+
+    const ua = req.headers.get("user-agent") || "";
+    if (/bot|crawler|spider|headless|lighthouse|curl|wget|python|node-fetch|vercel-screenshot/i.test(ua)) {
+      return NextResponse.json({ ok: true, skipped: "bot" });
+    }
+
     const body = await req.json();
     const visitorKey = String(body?.visitorKey ?? "").slice(0, 128).trim();
     const pathname = String(body?.path ?? "/").slice(0, 200);
@@ -32,6 +47,7 @@ export async function POST(req: Request) {
     }
     const referrer = body?.referrer ? String(body.referrer).slice(0, 300) : null;
     const deviceHint = body?.deviceHint ? String(body.deviceHint).slice(0, 80) : null;
+    const tz = body?.tz ? String(body.tz).slice(0, 80) : "";
 
     if (!visitorKey) {
       return NextResponse.json({ ok: false, error: "Missing visitorKey" }, { status: 400 });
@@ -47,7 +63,17 @@ export async function POST(req: Request) {
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
-    const country = req.headers.get("x-vercel-ip-country") ?? null;
+    const headerCountry =
+      req.headers.get("x-vercel-ip-country") ??
+      req.headers.get("cf-ipcountry") ??
+      req.headers.get("x-country-code") ??
+      null;
+    const country =
+      headerCountry && headerCountry !== "XX"
+        ? headerCountry
+        : tz === "Asia/Kolkata" || tz === "Asia/Calcutta"
+        ? "IN"
+        : null;
 
     const { data: existing } = await supabase
       .from("visitors")

@@ -51,6 +51,22 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/images/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
+        source: "/api/(battleworld|ask|job-match|contact|track|resume)(.*)",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+        ],
+      },
+      {
         source: "/api/(.*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

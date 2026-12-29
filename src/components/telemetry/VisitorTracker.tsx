@@ -54,7 +54,12 @@ export function VisitorTracker() {
     if (!pathname || lastTrackedRef.current === pathname) return;
     if (pathname.startsWith("/battleworld") || pathname.startsWith("/secret-war")) return;
     if (process.env.NODE_ENV === "development") return;
-    if (typeof window !== "undefined" && isLocalDevHost(window.location.hostname)) return;
+    if (typeof window !== "undefined") {
+      if (isLocalDevHost(window.location.hostname)) return;
+      if (navigator.webdriver || /bot|crawler|spider|headless|lighthouse/i.test(navigator.userAgent)) {
+        return;
+      }
+    }
     lastTrackedRef.current = pathname;
 
     let cancelled = false;
@@ -65,6 +70,10 @@ export function VisitorTracker() {
           typeof window !== "undefined"
             ? `${window.innerWidth < 768 ? "mobile" : "desktop"}`
             : "unknown";
+        const tz =
+          typeof Intl !== "undefined"
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : "";
 
         fetch("/api/track", {
           method: "POST",
@@ -74,6 +83,7 @@ export function VisitorTracker() {
             path: pathname,
             referrer: document.referrer || null,
             deviceHint,
+            tz,
           }),
         }).catch(() => {
           // Silent fail — never interrupt user navigation

@@ -150,6 +150,8 @@ function ProjectsContent() {
   const [category, setCategory] = useState<ProjectCategory>(
     FILTERS.some((f) => f.id === initialCat) ? initialCat : "all"
   );
+  const [personalLimit, setPersonalLimit] = useState(4);
+  const [enterpriseLimit, setEnterpriseLimit] = useState(4);
 
   const showPersonal = useMemo(() => {
     if (category === "all" || category === "personal") return personalProjects;
@@ -174,7 +176,8 @@ function ProjectsContent() {
           </h1>
           <p className="max-w-3xl text-silver-body text-sm sm:text-base leading-relaxed">
             Every shipped build from my work history, split into{" "}
-            <strong className="text-chrome-hi">Personal Builds</strong> (PicSzn and Octo)
+            <strong className="text-chrome-hi">Personal Builds</strong> (PicSzn, Octo, BYOP, and
+            Open Corporate Skills)
             and <strong className="text-chrome-hi">Client Storefronts</strong> (PopSockets,
             Stanley Black &amp; Decker, Richemont, Build-A-Bear, Wacky Willy, Fairliar,
             and G/FORE &amp; Peter Millar).
@@ -189,7 +192,11 @@ function ProjectsContent() {
               <button
                 key={filter.id}
                 type="button"
-                onClick={() => setCategory(filter.id)}
+                onClick={() => {
+                  setCategory(filter.id);
+                  setPersonalLimit(4);
+                  setEnterpriseLimit(4);
+                }}
                 className={`text-pin px-4 py-2 transition-colors cursor-pointer border ${
                   active
                     ? "bg-emerald-core text-void-deep border-emerald-core font-medium"
@@ -212,10 +219,21 @@ function ProjectsContent() {
               </p>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {showPersonal.map((proj, idx) => (
+              {showPersonal.slice(0, personalLimit).map((proj, idx) => (
                 <PersonalProjectCard key={proj.slug} project={proj} idx={idx} />
               ))}
             </div>
+            {showPersonal.length > personalLimit && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPersonalLimit((n) => n + 4)}
+                  className="border border-ink-primary bg-paper-alt px-5 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors cursor-pointer"
+                >
+                  Load More Personal Builds ({showPersonal.length - personalLimit} remaining)
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -229,7 +247,7 @@ function ProjectsContent() {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {showEnterprise.map((proj, idx) => (
+              {showEnterprise.slice(0, enterpriseLimit).map((proj, idx) => (
                 <motion.div
                   key={proj.slug}
                   initial={{ opacity: 0, y: 18 }}
@@ -291,6 +309,17 @@ function ProjectsContent() {
                 </motion.div>
               ))}
             </div>
+            {showEnterprise.length > enterpriseLimit && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEnterpriseLimit((n) => n + 4)}
+                  className="border border-ink-primary bg-paper-alt px-5 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors cursor-pointer"
+                >
+                  Load More Storefronts ({showEnterprise.length - enterpriseLimit} remaining)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

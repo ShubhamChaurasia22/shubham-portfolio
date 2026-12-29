@@ -15,6 +15,7 @@ export default function HomePage() {
   const picszn = personalProjects.find((p) => p.slug === "picszn")!;
   const octo = personalProjects.find((p) => p.slug === "octo")!;
   const byop = personalProjects.find((p) => p.slug === "byop")!;
+  const corporateSkills = personalProjects.find((p) => p.slug === "open-corporate-skills")!;
 
   // Strictly project names only in homepage ticker
   const tickerProjects = projects.map((p) => p.name.toUpperCase());
@@ -134,15 +135,13 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Ongoing Public Beta Strip — BYOP (Bring Your Own Pharmacy) */}
-        <article className="group mt-6 grid grid-cols-1 lg:grid-cols-12 border border-ink-primary bg-paper-alt">
-          <div className="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-ink-primary">
-            <ProjectVisual project={byop} />
-          </div>
-          <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-pin text-accent-press">ONGOING BETA BUILD · PHARMACY SAAS</span>
+        {/* Ongoing Public Beta & Open-Source Spotlight — BYOP & Open Corporate Skills */}
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 border border-ink-primary bg-paper-alt">
+          <article className="group p-6 border-b lg:border-b-0 lg:border-r border-ink-primary flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <ProjectVisual project={byop} />
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-pin text-accent-press">ONGOING BETA · PHARMACY SAAS</span>
                 <span className="stamp-pill bg-ink-primary text-paper-base px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]">
                   BETA V1
                 </span>
@@ -150,7 +149,7 @@ export default function HomePage() {
               <h2 className="font-editorial font-bold text-2xl sm:text-3xl text-ink-black">
                 {byop.name}: {byop.subtitle}
               </h2>
-              <p className="text-xs sm:text-sm text-ink-primary leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-primary leading-relaxed line-clamp-3">
                 {byop.summary}
               </p>
             </div>
@@ -170,17 +169,58 @@ export default function HomePage() {
                 Visit BYOP Beta <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
-          </div>
-        </article>
+          </article>
+
+          <article className="group p-6 flex flex-col justify-between gap-4 bg-paper-base">
+            <div className="space-y-3">
+              <ProjectVisual project={corporateSkills} />
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-pin text-accent-press">OPEN SOURCE · AGENT SKILLS</span>
+                <span className="stamp-pill bg-accent-press border-accent-press text-paper-base px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]">
+                  51 SKILLS
+                </span>
+              </div>
+              <h2 className="font-editorial font-bold text-2xl sm:text-3xl text-ink-black">
+                {corporateSkills.name}
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-primary leading-relaxed line-clamp-3">
+                {corporateSkills.summary}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-primary/30 pt-3">
+              <Link
+                href="/projects/open-corporate-skills"
+                className="text-pin text-ink-primary hover:text-accent-press inline-flex items-center gap-1"
+              >
+                Skills Case Study <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <a
+                href={corporateSkills.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-pin text-ink-muted hover:text-ink-black inline-flex items-center gap-0.5"
+              >
+                View on GitHub <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        </div>
       </section>
 
       {/* =========================================================
           2. TICKER MARQUEE — PROJECT NAMES ONLY (SEAMLESS LOOP)
       ========================================================= */}
-      <section className="border-y-2 border-ink-primary bg-paper-alt overflow-hidden py-3">
+      <section
+        aria-label="Featured projects marquee"
+        className="border-y-2 border-ink-primary bg-paper-alt overflow-hidden py-3"
+      >
         <div className="animate-marquee items-center font-display text-3xl sm:text-4xl uppercase tracking-wide text-ink-black">
           {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-10 pr-10">
+            <div
+              key={dup}
+              aria-hidden={dup === 1}
+              className="flex shrink-0 items-center gap-10 pr-10"
+            >
               {tickerProjects.map((name) => (
                 <span key={`${dup}-${name}`} className="inline-flex items-center gap-10 whitespace-nowrap">
                   <span>{name}</span>
@@ -243,9 +283,13 @@ export default function HomePage() {
               Fewer Excuses.
             </h2>
             <p className="font-editorial text-lg sm:text-xl leading-relaxed text-ink-primary">
-              <span className="float-left font-display text-7xl leading-[0.78] pr-3 pt-1 text-ink-black">
+              <span
+                aria-hidden="true"
+                className="float-left font-display text-7xl leading-[0.78] pr-3 pt-1 text-ink-black"
+              >
                 I
               </span>
+              <span className="sr-only">I </span>
               {siteConfig.owner.bioShort.replace(/^I /, "")}
             </p>
             <p className="text-sm sm:text-base text-ink-muted leading-relaxed border-l-2 border-ink-primary pl-4">

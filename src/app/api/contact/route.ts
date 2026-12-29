@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { withCircuitBreaker } from "@/lib/circuit-breaker";
 
 export async function POST(req: Request) {
   try {
@@ -55,21 +56,34 @@ export async function POST(req: Request) {
     let emailed = false;
 
     if (resendKey) {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [toEmail],
-          reply_to: email,
-          subject: `[Portfolio] ${subject} (${name})`,
-          text: `New inquiry from your Paper Portfolio\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`,
-        }),
-      });
-      emailed = res.ok;
+      try {
+        const res = await withCircuitBreaker(
+          "resend_email",
+          (signal) =>
+            fetch("https://api.resend.com/emails", {
+              method: "POST",
+              signal,
+              headers: {
+                Authorization: `Bearer ${resendKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: fromEmail,
+                to: [toEmail],
+                reply_to: email,
+                subject: `[Portfolio] ${subject} (${name})`,
+                text: `New inquiry from your Paper Portfolio\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`,
+              }),
+            }).then((r) => {
+              if (!r.ok) throw new Error(`Resend HTTP ${r.status}`);
+              return r;
+            }),
+          { failureThreshold: 3, cooldownMs: 60_000, timeoutMs: 7_000 }
+        );
+        emailed = res.ok;
+      } catch {
+        emailed = false;
+      }
     }
 
     return NextResponse.json({

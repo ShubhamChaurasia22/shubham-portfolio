@@ -227,3 +227,26 @@ create policy "Public read approved stamps"
 drop policy if exists "Admin all guestbook_stamps" on public.guestbook_stamps;
 create policy "Admin all guestbook_stamps"
   on public.guestbook_stamps for all to authenticated using (true) with check (true);
+
+-- 8. Battleworld Job Radar (Global + GCC + Remote openings from JobSpy & Public APIs)
+create table if not exists public.job_opportunities (
+  id text primary key,
+  title text not null,
+  company text not null,
+  location text not null default 'Remote',
+  region_tag text not null default 'remote', -- sfcc | remote | gcc | enterprise
+  source text not null default 'remotive',
+  apply_url text not null,
+  description text not null default '',
+  salary text,
+  posted_at timestamptz not null default now(),
+  ats_score integer,
+  tailored_json jsonb,
+  status text not null default 'new', -- new | saved | applied | archived
+  created_at timestamptz not null default now()
+);
+
+alter table public.job_opportunities enable row level security;
+drop policy if exists "Admin all job_opportunities" on public.job_opportunities;
+create policy "Admin all job_opportunities"
+  on public.job_opportunities for all to authenticated using (true) with check (true);

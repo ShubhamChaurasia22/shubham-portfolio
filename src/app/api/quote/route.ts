@@ -18,7 +18,14 @@ export async function GET() {
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json) && json[0]?.q) {
-        return NextResponse.json({ q: json[0].q, a: json[0].a || "Unknown" });
+        return NextResponse.json(
+          { q: json[0].q, a: json[0].a || "Unknown" },
+          {
+            headers: {
+              "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
+            },
+          }
+        );
       }
     }
   } catch {
@@ -26,5 +33,9 @@ export async function GET() {
   }
 
   const pick = FALLBACK_QUOTES[new Date().getDate() % FALLBACK_QUOTES.length];
-  return NextResponse.json(pick);
+  return NextResponse.json(pick, {
+    headers: {
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
+    },
+  });
 }

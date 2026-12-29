@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 const STORAGE_KEY = "paper_sound_enabled";
 
@@ -104,6 +105,7 @@ export function PaperSoundToggle() {
     const next = !enabled;
     setEnabled(next);
     window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+    trackEvent("sound_toggle", { enabled: next });
     if (next) {
       const ctx = getCtx();
       if (!ctx) return;
@@ -121,6 +123,7 @@ export function PaperSoundToggle() {
       data-sound-toggle="true"
       onClick={toggle}
       aria-label={enabled ? "Mute paper click sound" : "Enable subtle paper click sound"}
+      aria-pressed={enabled}
       title={enabled ? "Sound ON" : "Sound OFF"}
       className={`inline-flex h-8 w-8 items-center justify-center border border-ink-primary leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base cursor-pointer ${
         enabled

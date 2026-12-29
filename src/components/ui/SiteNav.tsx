@@ -2,15 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X, FileDown, Terminal } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { PaperSoundToggle } from "@/components/ui/PaperSoundToggle";
 import { LiveDateline } from "@/components/ui/LiveDateline";
+import { trackEvent } from "@/lib/analytics";
 
 export function SiteNav() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      closeBtnRef.current?.focus();
+    }
+  }, [drawerOpen]);
 
   // Keyboard-first: `I` opens index overlay, `Esc` closes
   useEffect(() => {
@@ -73,8 +81,12 @@ export function SiteNav() {
             </a>
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => {
+                trackEvent("nav_index_open");
+                setDrawerOpen(true);
+              }}
               aria-label="Open navigation index"
+              aria-expanded={drawerOpen}
               className="inline-flex h-8 items-center justify-center gap-1.5 border border-ink-primary bg-ink-primary px-3 text-pin leading-none whitespace-nowrap text-paper-base transition-colors hover:bg-accent-press hover:border-accent-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 focus-visible:ring-offset-paper-base cursor-pointer"
             >
               <Menu className="h-3.5 w-3.5 shrink-0" />
@@ -96,6 +108,7 @@ export function SiteNav() {
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                aria-current={isActive ? "page" : undefined}
                 className={`text-pin transition-colors pb-0.5 ${isActive
                   ? "text-ink-black border-b-2 border-ink-black font-medium"
                   : "text-ink-muted hover:text-ink-black"
@@ -121,6 +134,7 @@ export function SiteNav() {
               INDEX · PRESS ESC TO CLOSE
             </span>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={() => setDrawerOpen(false)}
               className="inline-flex items-center gap-1.5 border border-paper-base px-3.5 py-1.5 text-pin text-paper-base hover:bg-paper-base hover:text-ink-primary transition-colors cursor-pointer"

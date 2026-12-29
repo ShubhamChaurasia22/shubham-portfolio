@@ -6,6 +6,7 @@ import {
   Shield,
   LogOut,
   BarChart3,
+  Briefcase,
   FolderKanban,
   LayoutGrid,
   FileUp,
@@ -28,10 +29,11 @@ import {
 } from "@/lib/cms";
 import { siteConfig } from "@/config/site";
 import { projects as staticProjects, type ResumeProject } from "@/data/portfolio";
+import { JobRadarTab } from "@/components/battleworld/JobRadarTab";
 import type { IdeaPost, IdeaTag } from "@/data/ideas";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
-type TabId = "overview" | "projects" | "widgets" | "media" | "content" | "leads";
+type TabId = "overview" | "jobs" | "projects" | "widgets" | "media" | "content" | "leads";
 
 interface VisitorRow {
   id: string;
@@ -104,6 +106,7 @@ export default function BattleworldDashboardPage() {
 
   // Live Supabase Data
   const [visitors, setVisitors] = useState<VisitorRow[]>([]);
+  const [visitorPage, setVisitorPage] = useState(1);
   const [dbProjects, setDbProjects] = useState<ResumeProject[]>([]);
   const [widgets, setWidgets] = useState<PortfolioWidget[]>([]);
   const [posts, setPosts] = useState<IdeaPost[]>([]);
@@ -151,13 +154,22 @@ export default function BattleworldDashboardPage() {
     setErrorMsg(err);
   };
 
-  const callBattleworldApi = async (payload: Record<string, unknown>) => {
+  const getAuthHeaders = async (): Promise<Record<string, string>> => {
     const supabase = getSupabaseClient();
     const token = supabase
       ? (await supabase.auth.getSession()).data.session?.access_token
       : undefined;
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {};
     if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  };
+
+  const callBattleworldApi = async (payload: Record<string, unknown>) => {
+    const authHeaders = await getAuthHeaders();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...authHeaders,
+    };
 
     const res = await fetch("/api/battleworld", {
       method: "POST",
@@ -539,6 +551,7 @@ export default function BattleworldDashboardPage() {
 
   const tabs: { id: TabId; label: string; icon: typeof BarChart3 }[] = [
     { id: "overview", label: "Visitors", icon: BarChart3 },
+    { id: "jobs", label: "Job Radar", icon: Briefcase },
     { id: "projects", label: "Projects CMS", icon: FolderKanban },
     { id: "widgets", label: "Widgets", icon: LayoutGrid },
     { id: "media", label: "Resume & Media", icon: FileUp },
@@ -670,7 +683,7 @@ export default function BattleworldDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink-primary/25">
-                  {visitors.map((v) => (
+                  {visitors.slice((visitorPage - 1) * 15, visitorPage * 15).map((v) => (
                     <tr key={v.id}>
                       <td className="p-3 font-medium">{v.visitor_key.slice(0, 18)}…</td>
                       <td className="p-3">{v.visit_count}</td>
@@ -688,8 +701,35 @@ export default function BattleworldDashboardPage() {
                   )}
                 </tbody>
               </table>
+              {visitors.length > 15 && (
+                <div className="flex items-center justify-between border-t border-ink-primary bg-paper-base px-4 py-2 text-pin">
+                  <button
+                    type="button"
+                    disabled={visitorPage <= 1}
+                    onClick={() => setVisitorPage((p) => Math.max(1, p - 1))}
+                    className="border border-ink-primary px-3 py-1 disabled:opacity-40 hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-ink-muted">
+                    PAGE {visitorPage} / {Math.ceil(visitors.length / 15)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={visitorPage >= Math.ceil(visitors.length / 15)}
+                    onClick={() => setVisitorPage((p) => p + 1)}
+                    className="border border-ink-primary px-3 py-1 disabled:opacity-40 hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
           </div>
+        )}
+
+        {activeTab === "jobs" && (
+          <JobRadarTab getAuthHeaders={getAuthHeaders} />
         )}
 
         {/* ================= TAB 2: PROJECTS CMS ================= */}

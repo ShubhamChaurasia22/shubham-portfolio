@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import { experiences, projects, skillGroups, achievements } from "@/data/portfolio";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { withCircuitBreaker } from "@/lib/circuit-breaker";
 
 interface MatchResult {
   score: number;
@@ -121,30 +122,39 @@ export async function POST(req: Request) {
 
     if (groqKey) {
       try {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${groqKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model,
-            temperature: 0.2,
-            max_tokens: 650,
-            messages: [
-              {
-                role: "system",
-                content:
-                  'You are an honest, concise recruiter-fit analyzer. Compare the Job Description ONLY against the candidate resume below. NEVER fabricate skills. Return ONLY valid JSON with exact shape: {"score":number(0-100),"verdict":"short phrase","matchedSkills":["..."],"relevantProjects":[{"name":"...","why":"one crisp sentence"}],"tailoredPitch":"2-3 natural human sentences without long dashes","honestGaps":["short honest note"]}.\n\n' +
-                  buildContext(),
+        const res = await withCircuitBreaker(
+          "groq_job_match",
+          (signal) =>
+            fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              signal,
+              headers: {
+                Authorization: `Bearer ${groqKey}`,
+                "Content-Type": "application/json",
               },
-              {
-                role: "user",
-                content: `Analyze fit for this job description:\n${jobDescription}`,
-              },
-            ],
-          }),
-        });
+              body: JSON.stringify({
+                model,
+                temperature: 0.2,
+                max_tokens: 650,
+                messages: [
+                  {
+                    role: "system",
+                    content:
+                      'You are an honest, concise recruiter-fit analyzer. Compare the Job Description ONLY against the candidate resume below. NEVER fabricate skills. Return ONLY valid JSON with exact shape: {"score":number(0-100),"verdict":"short phrase","matchedSkills":["..."],"relevantProjects":[{"name":"...","why":"one crisp sentence"}],"tailoredPitch":"2-3 natural human sentences without long dashes","honestGaps":["short honest note"]}.\n\n' +
+                      buildContext(),
+                  },
+                  {
+                    role: "user",
+                    content: `Analyze fit for this job description:\n${jobDescription}`,
+                  },
+                ],
+              }),
+            }).then((r) => {
+              if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+              return r;
+            }),
+          { failureThreshold: 3, cooldownMs: 60_000, timeoutMs: 9_000 }
+        );
 
         if (res.ok) {
           const data = await res.json();

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" fill="none">
+  <rect x="34" y="42" width="292" height="96" stroke="#1d1d1b" stroke-width="2.5" fill="#d3cbc2"/>
+  <rect x="44" y="54" width="66" height="72" fill="#1d1d1b"/>
+  <text x="77" y="96" text-anchor="middle" font-family="monospace" font-weight="700" font-size="30" fill="#d3cbc2">51</text>
+  <text x="77" y="114" text-anchor="middle" font-family="monospace" font-size="8.5" letter-spacing="1.2" fill="#cdc6be">SKILLS</text>
+  <text x="124" y="76" font-family="monospace" font-size="9.5" letter-spacing="1.5" fill="#8f2614">APACHE 2.0 · OSS</text>
+  <text x="124" y="102" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#1d1d1b">Open Corporate</text>
+  <text x="124" y="122" font-family="monospace" font-size="10" letter-spacing="1.4" fill="#4a4742">CLAUDE · CODEX · CURSOR</text>
+</svg>
