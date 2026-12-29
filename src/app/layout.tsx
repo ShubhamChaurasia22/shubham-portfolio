@@ -44,6 +44,15 @@ export const metadata: Metadata = {
     "Page Designer SFCC",
     "OCAPI SCAPI Developer",
     "E-Commerce Frontend Lead",
+    "Open Corporate Skills",
+    "AI Agent Skills SKILL.md",
+    "Claude Codex Cursor Antigravity Skills",
+    "BYOP Bring Your Own Pharmacy",
+    "Salesforce B2C Commerce Developer",
+    "React 19 TypeScript Architect",
+    "Hire SFCC Developer India",
+    "Shubham Chaurasia Portfolio",
+    "imshubham.in",
   ],
   authors: [{ name: siteConfig.owner.fullName, url: baseUrl }],
   creator: siteConfig.owner.fullName,
@@ -114,6 +123,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-paper-base text-ink-primary font-sans antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:border-2 focus:border-ink-black focus:bg-ink-primary focus:px-4 focus:py-2 focus:text-pin focus:text-paper-base"
+        >
+          Skip to main content
+        </a>
         <JsonLd />
         {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
           <Script
@@ -159,7 +174,9 @@ export default function RootLayout({
           </noscript>
         )}
         <SiteNav />
-        {children}
+        <div id="main-content" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
         <GlobalOverlays />
         <BackToTop />
         <Analytics />

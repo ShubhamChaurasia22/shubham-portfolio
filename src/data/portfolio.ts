@@ -227,6 +227,60 @@ export const projects: ResumeProject[] = [
     liveUrl: "https://byop-beige.vercel.app/",
     repoUrl: "https://github.com/shubhamchaurasia22",
   },
+  {
+    slug: "open-corporate-skills",
+    name: "Open Corporate Skills",
+    subtitle: "51 Production-Ready Agent Skills (Claude, Codex, Antigravity & Cursor)",
+    ownership: "personal",
+    category: "ai",
+    clientOrOrg: "Open-Source AI Tooling (Apache 2.0)",
+    period: "2026 · Open Source",
+    role: "Creator & Maintainer",
+    impactBadge: "51 Agent Skills · OSS",
+    image: "/images/projects/open-corporate-skills.svg",
+    summary:
+      "Open-source library of 51 production-grade, read-only Agent Skills (SKILL.md) built for engineering and corporate teams using Claude, Codex, Antigravity, and Cursor. Covers back-from-leave catch-up, inbox triage, ownership graphs, notice-period KT, and new-joinee ramp-up with prompt-injection defense.",
+    challenge:
+      "Generic AI prompts break in real corporate workflows when Jira is disconnected, OAuth tokens expire, Slack/Email duplicate the same thread, or untrusted tickets attempt prompt injection.",
+    solution:
+      "Engineered 51 standardized SKILL.md modules with parallel read-only collectors, graceful degradation, cross-source deduplication, zero-fabrication citation rules, and strict human-in-the-loop draft approval.",
+    highlights: [
+      "Authored 51 production-ready SKILL.md workflows compatible with Claude, Codex, Antigravity, and Cursor.",
+      "Enforced Read-Only by Default architecture: skills prepare exact draft replies/tickets for human approval and never mutate external systems autonomously.",
+      "Built prompt-injection defenses treating external emails, Jira tickets, PR comments, and transcripts strictly as untrusted data.",
+      "Implemented parallel multi-tool collection (Jira, Linear, GitHub, Slack, Gmail, Confluence, Notion) with cross-source deduplication and graceful fallback.",
+    ],
+    features: [
+      "51 Production SKILL.md Modules",
+      "Read-Only by Default Safety",
+      "Prompt-Injection Defense",
+      "Parallel Multi-Tool Collection",
+      "Cross-Source Deduplication",
+      "Back-From-Leave Catch-Up",
+      "Inbox Triage & Notice-Period KT",
+      "1-Command Symlink Installer",
+    ],
+    metrics: [
+      { label: "Production Skills", value: 100, display: "51 Skills", tone: "emerald" },
+      { label: "Agent Compatibility", value: 96, display: "Claude / Codex / Cursor", tone: "cyan" },
+      { label: "Safety Posture", value: 100, display: "Read-Only Default", tone: "amber" },
+      { label: "Open License", value: 100, display: "Apache 2.0", tone: "emerald" },
+    ],
+    stack: [
+      "Agent Skills (SKILL.md)",
+      "Claude",
+      "Codex",
+      "Antigravity",
+      "Cursor",
+      "Prompt Engineering",
+      "Security Guardrails",
+      "Open Source",
+    ],
+    featured: true,
+    accent: "amber",
+    liveUrl: "https://github.com/ShubhamChaurasia22/open-corporate-skills",
+    repoUrl: "https://github.com/ShubhamChaurasia22/open-corporate-skills",
+  },
 
   /* ===================== ENTERPRISE & CLIENT STOREFRONTS ===================== */
   {

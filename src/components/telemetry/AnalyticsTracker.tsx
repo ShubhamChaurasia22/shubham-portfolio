@@ -96,6 +96,15 @@ export function AnalyticsTracker() {
         return;
       }
 
+      if (href.startsWith("/projects/")) {
+        const slug = href.replace("/projects/", "").split(/[?#]/)[0];
+        trackEvent("project_card_click", {
+          project_slug: slug,
+          link_text: label,
+        });
+        return;
+      }
+
       if (href.startsWith("http") && !href.includes(window.location.hostname)) {
         let domain = href;
         try {
@@ -114,6 +123,25 @@ export function AnalyticsTracker() {
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, []);
+
+  // 4. Engaged Time Milestones (30s, 60s, 120s — skips hidden tabs, 0% idle loop)
+  useEffect(() => {
+    if (!pathname) return;
+    if (pathname.startsWith("/battleworld") || pathname.startsWith("/secret-war")) return;
+
+    const milestones = [30, 60, 120];
+    const timers = milestones.map((sec) =>
+      window.setTimeout(() => {
+        if (!document.hidden) {
+          trackEvent("engaged_time_milestone", { seconds_engaged: sec });
+        }
+      }, sec * 1000)
+    );
+
+    return () => {
+      for (const id of timers) window.clearTimeout(id);
+    };
+  }, [pathname]);
 
   return null;
 }

@@ -185,6 +185,23 @@ select:focus-visible {
   }
 }
 
+/* High-contrast support for partial-visibility & low-vision users */
+@media (prefers-contrast: more) {
+  :root {
+    --surface-base: #f4f1ec;
+    --surface-raised: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #1d1d1b;
+    --border-strong: #000000;
+    --accent-press: #7a1b0c;
+  }
+
+  html,
+  body {
+    background-image: none !important;
+  }
+}
+
 /* Broadsheet print styling for Cmd+P / Save as PDF on /about & /projects/[slug] */
 @media print {
   @page {

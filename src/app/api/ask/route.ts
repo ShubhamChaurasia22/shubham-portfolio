@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import { experiences, projects, skillGroups, achievements } from "@/data/portfolio";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { withCircuitBreaker } from "@/lib/circuit-breaker";
 
 function buildResumeContext(): string {
   const projText = projects
@@ -97,25 +98,34 @@ export async function POST(req: Request) {
       });
     }
 
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${groqKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: 400,
-        messages: [
-          {
-            role: "system",
-            content: `You are the concise, factual portfolio assistant for Shubham Chaurasia. Answer ONLY using the resume context below in 2-4 crisp sentences. Do not invent facts.\n\n${buildResumeContext()}`,
+    const res = await withCircuitBreaker(
+      "groq_ask",
+      (signal) =>
+        fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          signal,
+          headers: {
+            Authorization: `Bearer ${groqKey}`,
+            "Content-Type": "application/json",
           },
-          { role: "user", content: question },
-        ],
-      }),
-    });
+          body: JSON.stringify({
+            model,
+            temperature: 0.2,
+            max_tokens: 400,
+            messages: [
+              {
+                role: "system",
+                content: `You are the concise, factual portfolio assistant for Shubham Chaurasia. Answer ONLY using the resume context below in 2-4 crisp sentences. Do not invent facts.\n\n${buildResumeContext()}`,
+              },
+              { role: "user", content: question },
+            ],
+          }),
+        }).then((r) => {
+          if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+          return r;
+        }),
+      { failureThreshold: 3, cooldownMs: 60_000, timeoutMs: 8_000 }
+    );
 
     if (!res.ok) {
       return NextResponse.json({

@@ -34,6 +34,8 @@ export function JsonLd() {
           siteConfig.contact.linkedinUrl,
           siteConfig.contact.githubUrl,
           "https://www.picszn.com",
+          "https://byop-beige.vercel.app",
+          "https://github.com/ShubhamChaurasia22/open-corporate-skills",
         ],
       },
       {

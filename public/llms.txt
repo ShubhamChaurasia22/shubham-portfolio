@@ -15,9 +15,11 @@
 - [XML Sitemap](https://www.imshubham.in/sitemap.xml): Canonical route index for search crawlers.
 - [Robots Policy](https://www.imshubham.in/robots.txt): Crawler access rules.
 
-## Flagship Personal Builds
+## Flagship Personal Builds & Open Source
 - [PicSzn](https://www.picszn.com): AI-powered prompt discovery platform with 4K+ active users (Next.js 15, Supabase, PostgreSQL, Gemini AI).
 - [Octo](https://octo-pink-mu.vercel.app/): Scheduling and Core HR platform pairing Java REST APIs with Next.js 15 and React 19.
+- [BYOP — Bring Your Own Pharmacy](https://byop-beige.vercel.app/): Pan-India pharmacy website builder, counter QR register, and Form 20/21 compliance SaaS (Public Beta).
+- [Open Corporate Skills](https://github.com/ShubhamChaurasia22/open-corporate-skills): 51 production-ready, read-only Agent Skills (SKILL.md) for Claude, Codex, Antigravity, and Cursor (Apache 2.0).
 
 ## Identity & Contact
 - [LinkedIn Profile](https://www.linkedin.com/in/shubham2201)

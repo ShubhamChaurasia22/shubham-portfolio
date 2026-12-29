@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 
 export default function GlobalError({
   error,
@@ -11,7 +12,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log error cleanly (hook Sentry SDK here once NEXT_PUBLIC_SENTRY_DSN is connected)
+    Sentry.captureException(error);
     console.error("Runtime boundary caught:", error.digest || error.message);
   }, [error]);
 

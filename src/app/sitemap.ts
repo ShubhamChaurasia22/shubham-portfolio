@@ -2,54 +2,58 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/data/portfolio";
 import { getSiteUrl } from "@/lib/site-url";
 
+const LAST_MODIFIED = new Date("2026-12-29T00:00:00.000Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getSiteUrl();
-  const lastModified = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 1.0,
+      images: [`${baseUrl}/images/shubham-profile.jpg`],
     },
     {
       url: `${baseUrl}/projects`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/story`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/match`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
-      priority: 0.85,
+      priority: 0.9,
+      images: [`${baseUrl}/images/shubham-profile.jpg`],
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
-      priority: 0.75,
+      priority: 0.8,
     },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
     url: `${baseUrl}/projects/${p.slug}`,
-    lastModified,
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
-    priority: p.ownership === "personal" ? 0.85 : 0.8,
+    priority: p.ownership === "personal" ? 0.9 : 0.85,
+    ...(p.image ? { images: [`${baseUrl}${p.image}`] } : {}),
   }));
 
   return [...staticRoutes, ...projectRoutes];

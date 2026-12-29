@@ -15,6 +15,7 @@ const STAMPED_LOGO_SLUGS = new Set([
   "picszn",
   "octo",
   "byop",
+  "open-corporate-skills",
 ]);
 
 export function ProjectVisual({
