@@ -12,6 +12,19 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    const msg = error?.message || "";
+    if (
+      (error?.name === "ChunkLoadError" || /Loading chunk .* failed/i.test(msg)) &&
+      typeof window !== "undefined"
+    ) {
+      const key = "chunk_reload_once";
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+        return;
+      }
+      sessionStorage.removeItem(key);
+    }
     Sentry.captureException(error);
     console.error("Runtime boundary caught:", error.digest || error.message);
   }, [error]);
@@ -32,6 +45,13 @@ export default function GlobalError({
           className="bg-ink-primary text-paper-base px-5 py-2.5 text-pin hover:bg-accent-press cursor-pointer"
         >
           Try Again
+        </button>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="border border-ink-primary px-5 py-2.5 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+        >
+          Reload Page
         </button>
         <Link
           href="/"

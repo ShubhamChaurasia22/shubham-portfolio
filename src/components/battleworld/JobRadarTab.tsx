@@ -31,12 +31,16 @@ interface JobRow {
 }
 
 interface TailoredResult {
+  baseAtsScore?: number;
   atsScore: number;
   matchedKeywords: string[];
   missingKeywords: string[];
   tailoredSummary: string;
   tailoredHighlights: string[];
   coverLetter: string;
+  latexSource?: string;
+  cvChanged?: boolean;
+  cvChangeReason?: string;
   provider: "cloudflare-ai" | "groq" | "local-ats";
 }
 
@@ -262,15 +266,169 @@ export function JobRadarTab({
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [regionFilter, setRegionFilter] = useState<"all" | "sfcc" | "remote" | "gcc" | "enterprise">("all");
+  const [regionFilter, setRegionFilter] = useState<
+    "all" | "sfcc" | "remote" | "gcc" | "enterprise" | "applied"
+  >("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 8;
   const [selectedJob, setSelectedJob] = useState<JobRow | null>(null);
   const [tailoringId, setTailoringId] = useState<string | null>(null);
+  const [compilingPdf, setCompilingPdf] = useState(false);
   const [tailored, setTailored] = useState<TailoredResult | null>(null);
   const [copiedLetter, setCopiedLetter] = useState(false);
+  const [copiedTex, setCopiedTex] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [compiledPdfCache, setCompiledPdfCache] = useState<
+    Record<string, { tex: string; blob: Blob }>
+  >({});
+  const [visitedJobs, setVisitedJobs] = useState<Record<string, boolean>>({});
+  const [appliedDates, setAppliedDates] = useState<Record<string, string>>({});
+  const [pendingConfirmJob, setPendingConfirmJob] = useState<JobRow | null>(null);
+  const [returnedPromptJob, setReturnedPromptJob] = useState<JobRow | null>(null);
+
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("bw_visited_jobs");
+      if (v) setVisitedJobs(JSON.parse(v));
+      const a = localStorage.getItem("bw_applied_jobs");
+      if (a) setAppliedDates(JSON.parse(a));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.visibilityState === "visible" && pendingConfirmJob) {
+        setReturnedPromptJob(pendingConfirmJob);
+        setPendingConfirmJob(null);
+      }
+    };
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [pendingConfirmJob]);
+
+  const handleApplyLinkClick = (job: JobRow) => {
+    if (job.status === "applied") return;
+    setVisitedJobs((prev) => {
+      const next = { ...prev, [job.id]: true };
+      try {
+        localStorage.setItem("bw_visited_jobs", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    setPendingConfirmJob(job);
+  };
+
+  const handleUpdateJobStatus = async (job: JobRow, nextStatus: "applied" | "saved") => {
+    const nowLabel = new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+    });
+
+    setJobs((prev) =>
+      prev.map((item) => (item.id === job.id ? { ...item, status: nextStatus } : item))
+    );
+    if (selectedJob?.id === job.id) {
+      setSelectedJob((prev) => (prev ? { ...prev, status: nextStatus } : null));
+    }
+    if (returnedPromptJob?.id === job.id) {
+      setReturnedPromptJob(null);
+    }
+
+    setAppliedDates((prev) => {
+      const next = { ...prev };
+      if (nextStatus === "applied") next[job.id] = nowLabel;
+      else delete next[job.id];
+      try {
+        localStorage.setItem("bw_applied_jobs", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+
+    try {
+      const headers = await getAuthHeaders();
+      await fetch("/api/battleworld/jobs", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_status",
+          id: job.id,
+          status: nextStatus,
+          job,
+        }),
+      });
+    } catch {
+      // local state + localStorage already updated
+    }
+  };
+
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${filename}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCompileLatexPdf = async (
+    job: JobRow,
+    pkg: TailoredResult,
+    forceRecompile = false
+  ) => {
+    if (!pkg.latexSource) {
+      setErrorMsg("LaTeX source missing — click Regenerate to build the 2-page LaTeX CV.");
+      return;
+    }
+    const filename = `Shubham_Chaurasia_${job.company.replace(/[^a-zA-Z0-9]+/g, "_")}`;
+    const cached = compiledPdfCache[job.id];
+    if (!forceRecompile && cached && cached.tex === pkg.latexSource) {
+      triggerBlobDownload(cached.blob, filename);
+      return;
+    }
+    setCompilingPdf(true);
+    setErrorMsg(null);
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch("/api/battleworld/compile-cv", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ tex: pkg.latexSource, filename }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        setErrorMsg(
+          err?.error ||
+            "LaTeX PDF compiler is temporarily busy. Use .TEX or Copy LaTeX to compile in Overleaf without changing layout."
+        );
+        return;
+      }
+      const blob = await res.blob();
+      setCompiledPdfCache((prev) => ({
+        ...prev,
+        [job.id]: { tex: pkg.latexSource || "", blob },
+      }));
+      triggerBlobDownload(blob, filename);
+    } catch {
+      setErrorMsg(
+        "LaTeX compiler unreachable right now. Use .TEX or Copy LaTeX to compile in Overleaf."
+      );
+    } finally {
+      setCompilingPdf(false);
+    }
+  };
 
   const loadJobs = async (scan = false) => {
     setErrorMsg(null);
@@ -281,7 +439,26 @@ export function JobRadarTab({
       const res = await fetch(`/api/battleworld/jobs${scan ? "?scan=1" : ""}`, { headers });
       const data = await res.json();
       if (data?.ok && Array.isArray(data.jobs)) {
-        setJobs(data.jobs);
+        let localApplied: Record<string, string> = {};
+        let localTailored: Record<string, TailoredResult> = {};
+        try {
+          const raw = localStorage.getItem("bw_applied_jobs");
+          if (raw) localApplied = JSON.parse(raw);
+          const rawT = localStorage.getItem("bw_tailored_jobs");
+          if (rawT) localTailored = JSON.parse(rawT);
+        } catch {
+          // ignore
+        }
+        setJobs(
+          data.jobs.map((j: JobRow) => ({
+            ...j,
+            status: j.status === "applied" || !localApplied[j.id] ? j.status : "applied",
+            tailored_json:
+              j.tailored_json?.latexSource && typeof j.tailored_json?.baseAtsScore === "number"
+                ? j.tailored_json
+                : localTailored[j.id] || j.tailored_json,
+          }))
+        );
       } else {
         setErrorMsg(data?.error || "Failed to load jobs.");
       }
@@ -298,10 +475,19 @@ export function JobRadarTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const appliedCount = useMemo(
+    () => jobs.filter((j) => j.status === "applied").length,
+    [jobs]
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return jobs.filter((j) => {
-      if (regionFilter !== "all" && j.region_tag !== regionFilter) return false;
+      if (regionFilter === "applied") {
+        if (j.status !== "applied") return false;
+      } else if (regionFilter !== "all" && j.region_tag !== regionFilter) {
+        return false;
+      }
       if (q) {
         return (
           j.title.toLowerCase().includes(q) ||
@@ -323,9 +509,14 @@ export function JobRadarTab({
     [filtered, page]
   );
 
-  const handleTailor = async (job: JobRow) => {
+  const handleTailor = async (job: JobRow, forceRefresh = false) => {
     setSelectedJob(job);
-    if (job.tailored_json?.coverLetter) {
+    if (
+      !forceRefresh &&
+      job.tailored_json?.coverLetter &&
+      job.tailored_json?.latexSource &&
+      typeof job.tailored_json?.baseAtsScore === "number"
+    ) {
       setTailored(job.tailored_json);
       return;
     }
@@ -341,6 +532,8 @@ export function JobRadarTab({
           jobId: job.id,
           title: job.title,
           company: job.company,
+          location: job.location,
+          applyUrl: job.apply_url,
           description: job.description,
         }),
       });
@@ -355,6 +548,14 @@ export function JobRadarTab({
               : item
           )
         );
+        try {
+          const rawT = localStorage.getItem("bw_tailored_jobs");
+          const map = rawT ? JSON.parse(rawT) : {};
+          map[job.id] = resPkg;
+          localStorage.setItem("bw_tailored_jobs", JSON.stringify(map));
+        } catch {
+          // ignore storage quota errors
+        }
       } else {
         setErrorMsg(data?.error || "Could not tailor CV.");
       }
@@ -398,6 +599,7 @@ export function JobRadarTab({
               ["remote", "REMOTE WORLDWIDE"],
               ["gcc", "INDIA / GCC"],
               ["enterprise", "ENTERPRISE"],
+              ["applied", `APPLIED (${appliedCount})`],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -432,6 +634,34 @@ export function JobRadarTab({
         </div>
       )}
 
+      {returnedPromptJob && returnedPromptJob.status !== "applied" && (
+        <div className="border-2 border-ink-primary bg-paper-base p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-pin text-accent-press">APPLICATION CHECK</p>
+            <p className="text-xs text-ink-primary mt-0.5">
+              Back from <strong>{returnedPromptJob.company}</strong> ({returnedPromptJob.title}) —
+              did you submit your application?
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => handleUpdateJobStatus(returnedPromptJob, "applied")}
+              className="inline-flex items-center gap-1.5 bg-ink-primary text-paper-base px-3 py-1.5 text-pin hover:bg-accent-press cursor-pointer"
+            >
+              <Check className="h-3.5 w-3.5" /> Yes, Mark Applied
+            </button>
+            <button
+              type="button"
+              onClick={() => setReturnedPromptJob(null)}
+              className="border border-ink-primary px-3 py-1.5 text-pin text-ink-primary hover:bg-paper-deep cursor-pointer"
+            >
+              Not Yet
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Split Layout: Job List + Tailored CV/Cover Letter Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto pr-1">
@@ -456,9 +686,20 @@ export function JobRadarTab({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-0.5">
-                        <span className="text-[10px] font-mono uppercase text-accent-press">
-                          {job.region_tag.toUpperCase()} · {job.source}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-mono uppercase text-accent-press">
+                            {job.region_tag.toUpperCase()} · {job.source}
+                          </span>
+                          {job.status === "applied" ? (
+                            <span className="bg-ink-primary text-paper-base px-1.5 py-0.5 text-[9px] font-mono uppercase">
+                              ✓ APPLIED{appliedDates[job.id] ? ` · ${appliedDates[job.id]}` : ""}
+                            </span>
+                          ) : visitedJobs[job.id] ? (
+                            <span className="border border-accent-press text-accent-press px-1.5 py-0.5 text-[9px] font-mono uppercase">
+                              VISITED · DID YOU APPLY?
+                            </span>
+                          ) : null}
+                        </div>
                         <h3 className="font-editorial font-bold text-lg leading-snug text-ink-black">
                           {job.title}
                         </h3>
@@ -481,14 +722,39 @@ export function JobRadarTab({
                         <Sparkles className="h-3.5 w-3.5" />
                         {tailoringId === job.id ? "Tailoring..." : "Tailor CV & Cover Letter"}
                       </button>
-                      <a
-                        href={job.apply_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 border border-ink-primary px-3 py-1.5 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors"
-                      >
-                        Apply Now <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateJobStatus(
+                              job,
+                              job.status === "applied" ? "saved" : "applied"
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 border border-ink-primary px-2.5 py-1.5 text-[10px] font-mono uppercase transition-colors cursor-pointer ${
+                            job.status === "applied"
+                              ? "bg-ink-primary text-paper-base hover:bg-accent-press"
+                              : "bg-paper-base text-ink-primary hover:bg-paper-deep"
+                          }`}
+                          title={
+                            job.status === "applied"
+                              ? "Click to unmark Applied"
+                              : "Mark as Applied"
+                          }
+                        >
+                          <Check className="h-3 w-3" />
+                          {job.status === "applied" ? "Applied" : "Mark Applied"}
+                        </button>
+                        <a
+                          href={job.apply_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => handleApplyLinkClick(job)}
+                          className="inline-flex items-center gap-1 border border-ink-primary px-3 py-1.5 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base transition-colors"
+                        >
+                          Apply Now <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
                     </div>
                   </article>
                 );
@@ -544,7 +810,13 @@ export function JobRadarTab({
                     PROVIDER: {tailored.provider.toUpperCase()}
                   </p>
                   <h3 className="font-display text-3xl uppercase text-ink-black mt-0.5">
-                    {tailored.atsScore}% ATS Match
+                    {tailored.baseAtsScore ? (
+                      <>
+                        {tailored.baseAtsScore}% → {tailored.atsScore}% ATS
+                      </>
+                    ) : (
+                      <>{tailored.atsScore}% ATS Match</>
+                    )}
                   </h3>
                   <p className="text-xs text-ink-muted">
                     {selectedJob.title} · {selectedJob.company}
@@ -553,20 +825,92 @@ export function JobRadarTab({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => openTailoredCvPrintWindow(selectedJob, tailored)}
-                    className="inline-flex items-center gap-1.5 bg-ink-primary text-paper-base px-4 py-2 text-pin hover:bg-accent-press transition-colors cursor-pointer"
+                    disabled={compilingPdf}
+                    onClick={() => handleCompileLatexPdf(selectedJob, tailored, false)}
+                    className="inline-flex items-center gap-1.5 bg-ink-primary text-paper-base px-4 py-2 text-pin hover:bg-accent-press transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    <FileDown className="h-3.5 w-3.5" /> Download Tailored CV (PDF)
+                    <FileDown className="h-3.5 w-3.5" />
+                    {compilingPdf
+                      ? "Compiling LaTeX PDF..."
+                      : compiledPdfCache[selectedJob.id]?.tex === tailored.latexSource
+                      ? "Download Cached PDF"
+                      : tailored.cvChanged === false
+                      ? "Download PDF (Same as Default)"
+                      : "Download LaTeX PDF"}
                   </button>
+                  {compiledPdfCache[selectedJob.id]?.tex === tailored.latexSource && (
+                    <button
+                      type="button"
+                      disabled={compilingPdf}
+                      onClick={() => handleCompileLatexPdf(selectedJob, tailored, true)}
+                      className="inline-flex items-center gap-1 border border-ink-primary px-3 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base cursor-pointer disabled:opacity-60"
+                      title="Re-compile PDF from LaTeX"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Re-compile PDF
+                    </button>
+                  )}
+                  {tailored.latexSource && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadTextBlob(
+                            `Shubham_Chaurasia_${selectedJob.company.replace(/\W+/g, "_")}.tex`,
+                            tailored.latexSource || "",
+                            "application/x-tex;charset=utf-8"
+                          )
+                        }
+                        className="border border-ink-primary px-3 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+                      >
+                        .TEX
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(tailored.latexSource || "");
+                          setCopiedTex(true);
+                          setTimeout(() => setCopiedTex(false), 1800);
+                        }}
+                        className="border border-ink-primary px-3 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+                      >
+                        {copiedTex ? "Copied TeX" : "Copy LaTeX"}
+                      </button>
+                    </>
+                  )}
                   <a
                     href={selectedJob.apply_url}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => handleApplyLinkClick(selectedJob)}
                     className="inline-flex items-center gap-1.5 border border-ink-primary px-3 py-2 text-pin text-ink-primary hover:bg-ink-primary hover:text-paper-base"
                   >
                     Apply URL <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
+              </div>
+
+              {/* CV Change Status Notice */}
+              <div
+                className={`border px-3 py-2 text-xs ${
+                  tailored.cvChanged === false
+                    ? "border-accent-press bg-paper-base text-accent-press"
+                    : "border-ink-primary/40 bg-paper-base text-ink-primary"
+                }`}
+              >
+                {tailored.cvChanged === false ? (
+                  <span>
+                    <strong>CV UNCHANGED:</strong>{" "}
+                    {tailored.cvChangeReason ||
+                      "Same as your default Resume PDF — no need to re-download."}
+                  </span>
+                ) : (
+                  <span>
+                    <strong>CV TAILORED (Layout Unchanged):</strong>{" "}
+                    {tailored.cvChangeReason ||
+                      "Profile Summary & lead highlight updated for this JD."}
+                  </span>
+                )}
               </div>
 
               {/* Matched / Missing Keywords */}
@@ -620,6 +964,16 @@ export function JobRadarTab({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-pin text-ink-primary">TAILORED COVER LETTER</p>
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleTailor(selectedJob, true)}
+                      disabled={tailoringId === selectedJob.id}
+                      className="inline-flex items-center gap-1 border border-ink-primary px-2 py-1 text-[10px] font-mono uppercase hover:bg-ink-primary hover:text-paper-base cursor-pointer"
+                      title="Regenerate fresh cover letter & ATS check"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      Regenerate
+                    </button>
                     <button
                       type="button"
                       onClick={async () => {

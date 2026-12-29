@@ -52,6 +52,7 @@ def main():
                 results_wanted=10,
                 hours_old=72,
                 country_indeed=s["country"],
+                linkedin_fetch_description=True,
             )
             if df is None or df.empty:
                 continue
@@ -59,10 +60,15 @@ def main():
                 apply_url = str(row.get("job_url") or row.get("job_url_direct") or "").strip()
                 title = str(row.get("title") or "").strip()
                 company = str(row.get("company") or "Enterprise").strip()
-                if not apply_url or not title:
+                if not apply_url or not title or title.lower() == "nan":
                     continue
-                desc = str(row.get("description") or "")[:3200]
+                raw_desc = row.get("description")
+                desc = "" if raw_desc is None or str(raw_desc).strip().lower() in ("nan", "none") else str(raw_desc).strip()[:3200]
                 loc = str(row.get("location") or s["location"])
+                if loc.strip().lower() in ("nan", "none", ""):
+                    loc = s["location"]
+                if not desc:
+                    desc = f"{title} at {company} ({loc})."
                 job_id = "jobspy_" + hashlib.sha1(apply_url.encode()).hexdigest()[:16]
                 rows.append({
                     "id": job_id,

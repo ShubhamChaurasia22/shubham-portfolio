@@ -274,14 +274,45 @@ export async function POST(req: Request) {
   const action = String(body?.action || "");
 
   if (action === "update_status") {
+    const id = String(body.id || "").trim();
+    const status = String(body.status || "saved") as JobOpportunity["status"];
+    if (!id) {
+      return NextResponse.json({ ok: false, error: "Job id is required" }, { status: 400 });
+    }
     const sb = getBattleworldAdminClient();
-    if (!sb) return NextResponse.json({ ok: false, error: "Supabase not configured" }, { status: 500 });
+    if (!sb) {
+      return NextResponse.json({ ok: true, persisted: "local" });
+    }
+    // If the job came from a live scan and isn't in DB yet, upsert it cleanly
+    if (body.job && typeof body.job === "object") {
+      const j = body.job as Partial<JobOpportunity>;
+      const { error } = await sb.from("job_opportunities").upsert(
+        {
+          id,
+          title: String(j.title || "Role"),
+          company: String(j.company || "Company"),
+          location: String(j.location || "Remote"),
+          region_tag: j.region_tag || "remote",
+          source: String(j.source || "Radar"),
+          apply_url: String(j.apply_url || ""),
+          description: String(j.description || ""),
+          salary: j.salary ?? null,
+          posted_at: j.posted_at || new Date().toISOString(),
+          ats_score: j.ats_score ?? null,
+          status,
+        },
+        { onConflict: "id" }
+      );
+      if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, persisted: "db" });
+    }
+
     const { error } = await sb
       .from("job_opportunities")
-      .update({ status: String(body.status || "saved") })
-      .eq("id", String(body.id || ""));
+      .update({ status })
+      .eq("id", id);
     if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 400 });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, persisted: "db" });
   }
 
   return NextResponse.json({ ok: false, error: "Unknown action" }, { status: 400 });

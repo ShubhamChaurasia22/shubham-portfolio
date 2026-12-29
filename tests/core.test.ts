@@ -8,6 +8,7 @@ import {
   resetCircuit,
 } from "../src/lib/circuit-breaker.ts";
 import { getCachedOrFetch } from "../src/lib/cache.ts";
+import { buildLatexCv, escapeLatex, DEFAULT_SUMMARY, detectCvChanges } from "../src/lib/latex-cv.ts";
 import {
   projects,
   personalProjects,
@@ -159,5 +160,51 @@ describe("getCachedOrFetch() — Dual-Layer TTL Cache", () => {
 
     const c = await getCachedOrFetch("unit_cache_key", 60, fetcher, true);
     assert.equal(c.count, 2);
+  });
+});
+
+describe("buildLatexCv() — Overleaf-Ready ATS LaTeX Generator", () => {
+  it("escapes LaTeX special chars and emits complete compilable document", () => {
+    assert.equal(escapeLatex("14% & $50 #1_dev"), "14\\% \\& \\$50 \\#1\\_dev");
+    const tex = buildLatexCv(
+      { title: "Senior SFCC & React Engineer", company: "Acme & Co" },
+      {
+        baseAtsScore: 62,
+        atsScore: 93,
+        matchedKeywords: ["SFCC", "React", "Next.js"],
+        tailoredSummary: "Senior SFCC & React engineer with 14% revenue lift.",
+        tailoredHighlights: ["Built Bundle Journey & CYO with 40% perf boost."],
+      }
+    );
+    assert.ok(tex.includes("\\documentclass"));
+    assert.ok(tex.includes("\\begin{document}"));
+    assert.ok(tex.includes("\\end{document}"));
+    assert.ok(tex.includes("Shubham Chaurasia"));
+    assert.ok(tex.includes("14\\%"));
+  });
+
+  it("detects when tailored CV matches default vs when CV actually changed", () => {
+    const unchanged = detectCvChanges(DEFAULT_SUMMARY, []);
+    assert.equal(unchanged.cvChanged, false);
+
+    const changed = detectCvChanges(
+      "Tailored SFCC & React Engineer for Nike.",
+      ["Built high-converting SFRA checkout flows."],
+      "Senior AI Agent Engineer"
+    );
+    assert.equal(changed.cvChanged, true);
+    assert.ok(changed.cvChangeReason.includes("Open Corporate Skills"));
+
+    const aiTex = buildLatexCv(
+      { title: "AI Agent Engineer", company: "Anthropic", description: "Build MCP and Claude agent skills" },
+      {
+        baseAtsScore: 70,
+        atsScore: 95,
+        matchedKeywords: ["Claude", "AI"],
+        tailoredSummary: "Senior AI & Frontend Engineer.",
+        tailoredHighlights: [],
+      }
+    );
+    assert.ok(aiTex.includes("Open Corporate Skills"));
   });
 });
