@@ -88,11 +88,40 @@ const BLANK_PROJECT: ResumeProject = {
   repoUrl: "",
 };
 
-function formatCountdown(msLeft: number): string {
-  const totalSec = Math.max(0, Math.floor(msLeft / 1000));
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+function SessionCountdown({
+  initialMs,
+  onExpire,
+}: {
+  initialMs: number;
+  onExpire: () => void;
+}) {
+  const [msLeft, setMsLeft] = useState(initialMs);
+
+  useEffect(() => {
+    const sync = () => {
+      const exp = Number(window.localStorage.getItem("bw_session_exp") || 0);
+      const left = exp - Date.now();
+      if (left <= 0) {
+        onExpire();
+      } else if (!document.hidden) {
+        setMsLeft(left);
+      }
+    };
+
+    const timer = window.setInterval(sync, 15000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [onExpire]);
+
+  const mins = Math.max(1, Math.ceil(msLeft / 60000));
+  return (
+    <span className="inline-flex items-center gap-1.5 border border-ink-primary bg-paper-alt px-3 py-2 text-pin text-accent-press">
+      <Timer className="h-3.5 w-3.5" /> ~{mins} MIN LEFT
+    </span>
+  );
 }
 
 export default function BattleworldDashboardPage() {
@@ -321,26 +350,13 @@ export default function BattleworldDashboardPage() {
     };
   }, [router]);
 
-  // Strict 15-minute live countdown & auto-sign-out
-  useEffect(() => {
-    if (authState !== "authorized") return;
-
-    const timer = window.setInterval(async () => {
-      const exp = Number(window.localStorage.getItem("bw_session_exp") || 0);
-      const left = exp - Date.now();
-      if (left <= 0) {
-        window.clearInterval(timer);
-        const supabase = getSupabaseClient();
-        if (supabase) await supabase.auth.signOut();
-        window.localStorage.removeItem("bw_session_exp");
-        router.replace("/secret-war");
-      } else {
-        setMsRemaining(left);
-      }
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [authState, router]);
+  // Auto-sign-out callback used by isolated SessionCountdown
+  const handleAutoExpire = async () => {
+    const supabase = getSupabaseClient();
+    if (supabase) await supabase.auth.signOut();
+    window.localStorage.removeItem("bw_session_exp");
+    router.replace("/secret-war");
+  };
 
   const handleSignOut = async () => {
     const supabase = getSupabaseClient();
@@ -575,9 +591,7 @@ export default function BattleworldDashboardPage() {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 border border-ink-primary bg-paper-alt px-3 py-2 text-pin text-accent-press">
-              <Timer className="h-3.5 w-3.5" /> {formatCountdown(msRemaining)} LEFT
-            </span>
+            <SessionCountdown initialMs={msRemaining} onExpire={handleAutoExpire} />
             <button
               type="button"
               onClick={handleSignOut}
