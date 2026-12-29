@@ -12,14 +12,14 @@ import requests
 # pyrefly: ignore[missing-import]
 from jobspy import scrape_jobs
 
-SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
-SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+SUPABASE_URL = os.environ["SUPABASE_URL"].strip().rstrip("/")
+SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
 
 SEARCHES = [
     {"term": "Salesforce Commerce Cloud Frontend", "location": "India", "region": "sfcc", "country": "India"},
     {"term": "SFCC SFRA PWA Kit Developer", "location": "Remote", "region": "sfcc", "country": "USA"},
     {"term": "Senior Frontend Developer React Next.js", "location": "Bengaluru, India", "region": "gcc", "country": "India"},
-    {"term": "Senior Frontend Engineer TypeScript", "location": "Dubai, UAE", "region": "gcc", "country": "United Arab Emirates"},
+    {"term": "Senior Frontend Engineer TypeScript", "location": "Dubai, UAE", "region": "gcc", "country": "UAE"},
     {"term": "Frontend Engineer React Next.js", "location": "Remote", "region": "remote", "country": "USA"},
     {"term": "Next.js TypeScript Full Stack", "location": "Singapore", "region": "gcc", "country": "Singapore"},
 ]
