@@ -9,6 +9,7 @@ import {
 } from "@/data/portfolio";
 import { ProjectVisual } from "@/components/ui/ProjectVisual";
 import { CustomWidgets } from "@/components/ui/CustomWidgets";
+import { MarqueeStrip } from "@/components/ui/MarqueeStrip";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
 export default function HomePage() {
@@ -208,29 +209,9 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          2. TICKER MARQUEE — PROJECT NAMES ONLY (SEAMLESS LOOP)
+          2. TICKER MARQUEE — PROJECT NAMES ONLY (PAUSES WHEN OFF-SCREEN)
       ========================================================= */}
-      <section
-        aria-label="Featured projects marquee"
-        className="border-y-2 border-ink-primary bg-paper-alt overflow-hidden py-3"
-      >
-        <div className="animate-marquee items-center font-display text-3xl sm:text-4xl uppercase tracking-wide text-ink-black">
-          {[0, 1].map((dup) => (
-            <div
-              key={dup}
-              aria-hidden={dup === 1}
-              className="flex shrink-0 items-center gap-10 pr-10"
-            >
-              {tickerProjects.map((name) => (
-                <span key={`${dup}-${name}`} className="inline-flex items-center gap-10 whitespace-nowrap">
-                  <span>{name}</span>
-                  <span aria-hidden className="h-2 w-2 rounded-full bg-accent-press shrink-0" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      <MarqueeStrip items={tickerProjects} />
 
       {/* =========================================================
           3. KEY METRICS LEDGER
